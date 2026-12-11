@@ -208,12 +208,12 @@ function refreshClock() {
   const p = pragueParts(new Date());
   const base = Date.UTC(p.year, p.month - 1, p.day);
   const dayChanged = !T || T.base !== base;
-  const week = [];
-  for (let i = 0; i < 7; i++) {
+  const days = [];                               // two weeks for the date bar; the week view uses the first seven
+  for (let i = 0; i < 14; i++) {
     const d = new Date(base + i * 864e5);
-    week.push({ i, ms: +d, name: DAYS[(d.getUTCDay() + 6) % 7], num: d.getUTCDate(), iso: d.toISOString().slice(0, 10) });
+    days.push({ i, ms: +d, name: DAYS[(d.getUTCDay() + 6) % 7], num: d.getUTCDate(), iso: d.toISOString().slice(0, 10) });
   }
-  T = { now: p.hour * 60 + p.minute, base, week };
+  T = { now: p.hour * 60 + p.minute, base, days, week: days.slice(0, 7) };
   return dayChanged;
 }
 function dateLabel(ms, opts = { weekday: 'short', day: 'numeric', month: 'short' }) {
@@ -523,17 +523,35 @@ function rowHtml(s, i, opt = {}) {
     </span></button>`;
 }
 
+// The date bar holds two weeks and swipes a week at a time; keep the chosen day in view.
+function showDayInStrip() {
+  const s = el.days, page = S.dayIdx >= 7 ? 1 : 0;
+  const target = page * s.clientWidth;
+  if (Math.abs(s.scrollLeft - target) > 4 && (S.dayIdx >= 7) !== (s.scrollLeft > s.clientWidth / 2)) {
+    s.scrollTo({ left: target, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  }
+  updateStripHint();
+}
+function updateStripHint() {
+  const s = el.days;
+  s.classList.toggle('more-right', s.scrollLeft < s.scrollWidth - s.clientWidth - 4);
+  s.classList.toggle('more-left', s.scrollLeft > 4);
+}
+
 function renderDay() {
-  const day = T.week[S.dayIdx];
-  const counts = T.week.map(d => S.byDay[d.name] ? S.byDay[d.name].filter(sessionMatches).length : 0);
+  const day = T.days[S.dayIdx];
+  const counts = T.days.map(d => S.byDay[d.name] ? S.byDay[d.name].filter(sessionMatches).length : 0);
   const max = Math.max(1, ...counts);
-  el.days.innerHTML = T.week.map((d, i) => `
-     <button type="button" class="day${counts[i] ? '' : ' is-empty'}" data-day-idx="${i}" aria-pressed="${i === S.dayIdx}"
+  const keepScroll = el.days.scrollLeft;
+  el.days.innerHTML = T.days.map((d, i) => `
+     <button type="button" class="day${counts[i] ? '' : ' is-empty'}${i === 7 ? ' wk2' : ''}" data-day-idx="${i}" aria-pressed="${i === S.dayIdx}"
       aria-label="${i === 0 ? 'Today, ' : ''}${esc(dateLabel(d.ms, { weekday: 'long', day: 'numeric', month: 'long' }))}, ${plural(counts[i], 'run')}">
       <span class="day-w">${i === 0 ? 'Today' : d.name.slice(0, 3)}</span>
       <span class="day-n">${d.num}</span>
       <span class="day-load"><i style="width:${Math.round(counts[i] / max * 100)}%"></i></span>
     </button>`).join('');
+  el.days.scrollLeft = keepScroll;
+  showDayInStrip();
 
   if (S.loading && !S.clubs.length) { el.dayMeta.textContent = ''; el.dayList.innerHTML = '<div class="skel"><i></i><i></i><i></i><i></i></div>'; return; }
   if (!S.clubs.length) {
@@ -563,12 +581,12 @@ function renderDay() {
     const dayName = S.dayIdx === 0 ? 'today' : 'on ' + day.name;
     const nextIdx = counts.findIndex((n, i) => i > S.dayIdx && n > 0);
     html = `<div class="empty"><strong>${filterCount() ? 'Nothing matches your filters ' + dayName : 'No runs ' + dayName}</strong>
-      ${nextIdx > -1 ? `<button type="button" class="btn" data-day-idx="${nextIdx}">Show ${nextIdx === 1 ? 'tomorrow' : T.week[nextIdx].name}, ${plural(counts[nextIdx], 'run')}</button>` : ''}
+      ${nextIdx > -1 ? `<button type="button" class="btn" data-day-idx="${nextIdx}">Show ${nextIdx === 1 ? 'tomorrow' : (nextIdx >= 7 ? 'next ' : '') + T.days[nextIdx].name}, ${plural(counts[nextIdx], 'run')}</button>` : ''}
       ${filterCount() ? '<button type="button" class="btn" data-act="clear-filters">Clear filters</button>' : ''}</div>`;
   } else if (!now.length && past.length && S.dayIdx === 0) {
     const nextIdx = counts.findIndex((n, i) => i > 0 && n > 0);
     html = `<div class="empty"><strong>That's it for today</strong>
-      ${nextIdx > -1 ? `<button type="button" class="btn" data-day-idx="${nextIdx}">Show ${nextIdx === 1 ? 'tomorrow' : T.week[nextIdx].name}, ${plural(counts[nextIdx], 'run')}</button>` : ''}</div>` + html;
+      ${nextIdx > -1 ? `<button type="button" class="btn" data-day-idx="${nextIdx}">Show ${nextIdx === 1 ? 'tomorrow' : (nextIdx >= 7 ? 'next ' : '') + T.days[nextIdx].name}, ${plural(counts[nextIdx], 'run')}</button>` : ''}</div>` + html;
   }
   el.dayList.innerHTML = html;
 }
@@ -1231,7 +1249,7 @@ function flyToClub(c) {
 }
 function fitToDay(animate) {
   if (!map || !mapReady || S.sel || !S.clubs.length) return;
-  const day = T.week[S.dayIdx].name;
+  const day = T.days[S.dayIdx].name;
   let pts = S.byDay[day].filter(s => sessionMatches(s) && s.c.hasGeo).map(s => [s.c.lng, s.c.lat]);
   if (!pts.length) pts = S.clubs.filter(c => clubMatches(c) && c.hasGeo).map(c => [c.lng, c.lat]);
   if (!pts.length) return;
@@ -1275,7 +1293,7 @@ function buildPins() {
 }
 function updatePins() {
   if (!pins.size || !T) return;
-  const day = T.week[S.dayIdx];
+  const day = T.days[S.dayIdx];
   const today = new Map(S.byDay[day.name].map(s => [s.c.id, s]));
   for (const c of S.clubs) {
     const p = pins.get(c.id);
@@ -1409,6 +1427,7 @@ function toast(msg) {
 
 /* ── Events ─────────────────────────────────────────────────────────── */
 function initEvents() {
+  el.days.addEventListener('scroll', updateStripHint, { passive: true });
   el.btnLocate.innerHTML = ICON.locate;
   el.btnAbout.innerHTML = ICON.more;
   $('aboutClose').innerHTML = ICON.close;
