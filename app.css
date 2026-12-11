@@ -56,8 +56,6 @@ html[data-theme="light"] {
 /* ── Base ───────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-/* The page itself is the full large viewport, so Safari treats it like a normal page and draws it under its floating toolbar. */
-@supports (height: 100lvh) { html, body { height: 100lvh; } body { position: relative; } }
 html { background: var(--bg); }
 body {
   font-family: var(--font); font-size: 15px; line-height: 1.4; font-stretch: 100%;
@@ -66,6 +64,9 @@ body {
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
+/* The page itself is the full large viewport, so Safari treats it like a normal page and draws it under its floating toolbar.
+   Body is not positioned, so the map and sheet can run past its edge without being clipped. */
+@supports (height: 100lvh) { html, body { height: 100lvh; } }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
 a { color: var(--accent); }
@@ -159,11 +160,11 @@ html.has-intro .brand { visibility: hidden; }
 /* Safari tint strips: solid colours at the very top and bottom edge for the browser bars to match. */
 .edge-tint { position: fixed; left: 0; right: 0; height: 3px; z-index: 40; pointer-events: none; }
 .edge-top { top: 0; background: var(--tint-top); }
-.edge-bottom { position: absolute; bottom: 0; height: calc(3px + var(--safe-b)); background: var(--tint-bottom); }
+.edge-bottom { display: none; position: absolute; bottom: 0; height: calc(3px + var(--safe-b)); background: var(--tint-bottom); }
 @media (display-mode: standalone) { .edge-tint { display: none; } }
 
 /* ── Map ────────────────────────────────────────────────────────────── */
-#map { position: absolute; inset: 0; background: var(--bg); }
+#map { position: absolute; inset: 0; bottom: calc(-1 * var(--under)); background: var(--bg); }
 .map .maplibregl-canvas { opacity: 0; transition: opacity .6s ease; outline: none; }
 .map.ready .maplibregl-canvas { opacity: 1; }
 .map-off .map { display: none; }
@@ -253,7 +254,7 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 
 /* ── Sheet ──────────────────────────────────────────────────────────── */
 .sheet {
-  position: absolute; z-index: 20; left: 0; right: 0; bottom: 0;
+  position: absolute; z-index: 20; left: 0; right: 0; bottom: calc(-1 * var(--under));
   height: calc(100dvh + var(--under) - var(--safe-t) - 62px);
   display: flex; flex-direction: column;
   background: var(--sheet); border-radius: 22px 22px 0 0; box-shadow: var(--shadow);
