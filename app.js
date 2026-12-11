@@ -68,7 +68,7 @@ const S = {
   sel: null, prev: null, finder: false,
   snap: 'half', y: 0,
   user: null, wx: null,
-  prefs: { theme: 'auto', saved: [] }, saved: new Set(),
+  prefs: { theme: 'dark', saved: [] }, saved: new Set(),
 };
 let T = null;                                    // clock: { now, base, week[] } in Prague time
 let map = null, mapReady = false;
@@ -1411,7 +1411,7 @@ function toggleLocate() {
 /* ── Theme ──────────────────────────────────────────────────────────── */
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
-  const pref = S.prefs.theme || 'auto';
+  const pref = S.prefs.theme || 'dark';
   const th = pref === 'auto' ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
   const changed = theme() !== th;
   document.documentElement.dataset.theme = th;
@@ -1475,7 +1475,7 @@ function initEvents() {
   $('themeSeg').addEventListener('click', e => {
     const b = e.target.closest('[data-theme-pref]');
     if (!b) return;
-    S.prefs.theme = b.dataset.themePref; store(PREFS_KEY, S.prefs); applyTheme();
+    S.prefs.theme = b.dataset.themePref; S.prefs.themeSet = true; store(PREFS_KEY, S.prefs); applyTheme();
   });
   darkQuery.addEventListener('change', applyTheme);
 
@@ -1606,7 +1606,11 @@ function runIntro() {
 /* ── Start ──────────────────────────────────────────────────────────── */
 function start() {
   const prefs = read(PREFS_KEY);
-  if (prefs && typeof prefs === 'object') S.prefs = { theme: prefs.theme || 'auto', saved: Array.isArray(prefs.saved) ? prefs.saved : [] };
+  if (prefs && typeof prefs === 'object') S.prefs = {
+    // Older saves stored "auto" as the default; only keep it if it was picked on purpose.
+    theme: prefs.theme && (prefs.theme !== 'auto' || prefs.themeSet) ? prefs.theme : 'dark',
+    themeSet: !!prefs.themeSet, saved: Array.isArray(prefs.saved) ? prefs.saved : [],
+  };
   S.saved = new Set(S.prefs.saved);
   refreshClock();
   S.dayIdx = defaultDay();

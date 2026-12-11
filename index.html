@@ -30,8 +30,9 @@
   <!-- Set the theme before first paint so there is no flash -->
   <script>
     (function () {
-      var pref = 'auto';
-      try { pref = (JSON.parse(localStorage.getItem('prc_prefs_v1') || '{}').theme) || 'auto'; } catch (e) {}
+      // Dark is the default; "auto" only counts if someone picked it themselves.
+      var pref = 'dark';
+      try { var sp = JSON.parse(localStorage.getItem('prc_prefs_v1') || '{}'); if (sp.theme && (sp.theme !== 'auto' || sp.themeSet)) pref = sp.theme; } catch (e) {}
       var dark = pref === 'dark' || (pref === 'auto' && !window.matchMedia('(prefers-color-scheme: light)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       // Intro (a loud poster of the name, then the logo) plays once per visit, never with reduced motion.
