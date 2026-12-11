@@ -20,8 +20,9 @@
   --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
-  /* How far Safari's floating toolbar overlaps the page (0 when installed): map and sheet run on underneath it. */
-  --under: max(0px, calc(100lvh - 100dvh));
+  /* --under: how far Safari's floating toolbar covers the page, measured in app.js (0 when installed).
+     --bleed: extra length the map, sheet and intro run on past the page edge so nothing ever shows below them. */
+  --under: 0px; --bleed: 80px;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 /* Dark: near-black and graphite, one loud colour: v1's neon yellow. */
@@ -86,7 +87,7 @@ svg { display: block; flex-shrink: 0; }
 /* ── Intro: the title folds into the logo, which then flies to its corner ── */
 .intro { display: none; }
 html.has-intro .intro {
-  display: grid; place-items: center; position: absolute; inset: 0; bottom: calc(-1 * var(--under)); z-index: 100; cursor: pointer;
+  display: grid; place-items: center; position: absolute; inset: 0; bottom: calc(-1 * var(--bleed)); z-index: 100; cursor: pointer;
   animation: intro-failsafe .4s ease 6s forwards;      /* never block the app if the script is late */
 }
 html.has-intro .intro::before {
@@ -168,7 +169,7 @@ html.has-intro .brand { visibility: hidden; }
 @media (display-mode: standalone) { .edge-tint { display: none; } }
 
 /* ── Map ────────────────────────────────────────────────────────────── */
-#map { position: absolute; inset: 0; bottom: calc(-1 * var(--under)); background: var(--bg); }
+#map { position: absolute; inset: 0; bottom: calc(-1 * var(--bleed)); background: var(--bg); }
 .map .maplibregl-canvas { opacity: 0; transition: opacity .6s ease; outline: none; }
 .map.ready .maplibregl-canvas { opacity: 1; }
 .map-off .map { display: none; }
@@ -258,8 +259,9 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 
 /* ── Sheet ──────────────────────────────────────────────────────────── */
 .sheet {
-  position: absolute; z-index: 20; left: 0; right: 0; bottom: calc(-1 * var(--under));
-  height: calc(100dvh + var(--under) - var(--safe-t) - 62px);
+  position: absolute; z-index: 20; left: 0; right: 0; bottom: calc(-1 * var(--bleed));
+  height: calc(100dvh + var(--bleed) - var(--safe-t) - 62px);
+  height: calc(100lvh + var(--bleed) - var(--safe-t) - 62px);
   display: flex; flex-direction: column;
   background: var(--sheet); border-radius: 22px 22px 0 0; box-shadow: var(--shadow);
   transform: translate3d(0, var(--y, 46%), 0);
@@ -267,12 +269,12 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
   will-change: transform; overflow: hidden;
 }
 .sheet.dragging { transition: none; }
-.map-off .sheet { transform: none !important; height: calc(100dvh + var(--under) - var(--safe-t) - 62px); }
+.map-off .sheet { transform: none !important; height: calc(100lvh + var(--bleed) - var(--safe-t) - 62px); }
 .map-off .grab span { display: none; }
 .sheet-head { flex-shrink: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
 .grab { display: block; width: 100%; height: 22px; position: relative; cursor: grab; }
 .grab span { position: absolute; left: 50%; top: 9px; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--line); }
-.safe-probe { position: absolute; width: 0; height: calc(var(--safe-b) + var(--under)); visibility: hidden; pointer-events: none; }
+.safe-probe { position: absolute; width: 0; height: calc(var(--safe-b) + var(--under) + var(--bleed)); visibility: hidden; pointer-events: none; }
 
 /* Next run */
 .next {
@@ -301,7 +303,7 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 .find .n { font-variant-numeric: tabular-nums; }
 
 /* Scroll area: only scrolls when the sheet is fully open (phone) */
-.scroll { flex: 1; min-height: 0; overflow: hidden; overscroll-behavior: contain; padding-bottom: calc(var(--safe-b) + var(--under) + 28px); }
+.scroll { flex: 1; min-height: 0; overflow: hidden; overscroll-behavior: contain; padding-bottom: calc(var(--safe-b) + var(--under) + var(--bleed) + 28px); }
 .sheet[data-snap="full"] .scroll, .map-off .scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
 .status { margin: 0 14px 10px; padding: 9px 12px; border-radius: 10px; background: var(--raise); font-size: 13px; color: var(--dim); display: flex; gap: 10px; justify-content: space-between; align-items: center; }
@@ -445,7 +447,7 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 .pane-head { flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 14px 10px 4px 8px; touch-action: none; }
 .pane-head .sp { flex: 1; }
 .pane-head .grab-mark { position: absolute; left: 50%; top: 9px; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--line); }
-.pane-body { flex: 1; min-height: 0; overflow: hidden; overscroll-behavior: contain; padding: 0 18px calc(var(--safe-b) + var(--under) + 32px); }
+.pane-body { flex: 1; min-height: 0; overflow: hidden; overscroll-behavior: contain; padding: 0 18px calc(var(--safe-b) + var(--under) + var(--bleed) + 32px); }
 .sheet[data-snap="full"] .pane-body, .map-off .pane-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .ibtn.flat[aria-pressed="true"] { background: none; color: var(--accent); }
 
@@ -482,7 +484,7 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 .opt[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); font-weight: 600; }
 .f-foot {
   flex-shrink: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px;
-  padding: 12px 18px calc(var(--safe-b) + var(--under) + 14px); border-top: 1px solid var(--line); background: var(--sheet);
+  padding: 12px 18px calc(var(--safe-b) + var(--under) + var(--bleed) + 14px); border-top: 1px solid var(--line); background: var(--sheet);
 }
 .f-foot .btn.primary:disabled { opacity: .55; }
 
@@ -590,3 +592,6 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* No toolbar to run under when installed or on wide screens. */
+@media (display-mode: standalone), (min-width: 860px) { :root { --bleed: 0px; } }

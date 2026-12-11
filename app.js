@@ -1050,6 +1050,14 @@ function setDay(i, fit = true) {
   if (fit && !S.sel) fitToDay(true);
 }
 
+// Safari's floating toolbar: fixed elements stop above it, the page runs on beneath it. The gap is how much it covers.
+function measureUnder() {
+  const p = $('fixedProbe');
+  if (!p) return;
+  const u = Math.max(0, Math.round(document.body.clientHeight - p.getBoundingClientRect().bottom));
+  document.documentElement.style.setProperty('--under', Math.min(u, 200) + 'px');
+}
+
 /* ── Sheet: three positions on a phone, a docked panel on wide screens ─ */
 function peekHeight() { return el.grab.offsetHeight + el.next.offsetHeight + el.safeProbe.offsetHeight; }
 function visibleHeight(snap) {
@@ -1146,7 +1154,8 @@ function initSheet() {
   el.grab.addEventListener('click', () => setSnap(S.snap === 'full' ? 'half' : 'full'));
 
   const relayout = () => { setSnap(S.snap); if (S.view === 'week') renderWeek(); };
-  window.addEventListener('resize', relayout);
+  window.addEventListener('resize', () => { measureUnder(); relayout(); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { measureUnder(); relayout(); });
   desk.addEventListener('change', () => { relayout(); if (map) { map.resize(); fitToDay(false); } });
   setSnap('half');
 }
@@ -1612,6 +1621,7 @@ function start() {
     themeSet: !!prefs.themeSet, saved: Array.isArray(prefs.saved) ? prefs.saved : [],
   };
   S.saved = new Set(S.prefs.saved);
+  measureUnder();
   refreshClock();
   S.dayIdx = defaultDay();
   applyTheme();
