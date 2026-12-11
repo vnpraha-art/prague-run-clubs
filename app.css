@@ -516,10 +516,10 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 .install {
-  position: fixed; z-index: 45; left: 12px; right: 12px; bottom: calc(var(--safe-b) + 12px);
+  position: fixed; z-index: 45; left: 12px; right: 12px; top: calc(var(--safe-t) + 66px);
   max-width: 440px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 6px 10px 12px;
   background: var(--raise); border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 16px 44px rgba(2, 6, 16, .5);
-  transform: translateY(150%); transition: transform .35s var(--ease);
+  transform: translateY(calc(-100% - var(--safe-t) - 90px)); transition: transform .35s var(--ease);
 }
 .install.visible { transform: none; }
 .install img { width: 40px; height: 40px; border-radius: 10px; }
@@ -595,3 +595,8 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 
 /* No toolbar to run under when installed or on wide screens. */
 @media (display-mode: standalone), (min-width: 860px) { :root { --bleed: 0px; } }
+
+/* Collapsed sheet shows only the next run; the rest fades so nothing half-shows under Safari's toolbar. */
+.sheet .bar, .sheet .scroll { transition: opacity .2s ease; }
+.sheet[data-snap="peek"]:not(.dragging) .bar, .sheet[data-snap="peek"]:not(.dragging) .scroll { opacity: 0; pointer-events: none; }
+@media (min-width: 860px) { .sheet[data-snap="peek"]:not(.dragging) .bar, .sheet[data-snap="peek"]:not(.dragging) .scroll { opacity: 1; pointer-events: auto; } }
