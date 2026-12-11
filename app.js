@@ -1548,6 +1548,35 @@ function initPwa() {
   }
 }
 
+/* ── Intro: title → logo → logo lands in the header ──────────────────── */
+function runIntro() {
+  const brand = $('brand'), intro = $('intro');
+  brand.classList.add('instant', 'is-mark');           // the header always ends up showing just the mark
+  requestAnimationFrame(() => requestAnimationFrame(() => brand.classList.remove('instant')));
+  if (!document.documentElement.classList.contains('has-intro')) return;
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    document.documentElement.classList.remove('has-intro');
+    intro.remove();
+  };
+  const land = () => {
+    // Fly the big mark onto the header logo, then fade the curtain.
+    const mark = $('introMark'), target = brand.querySelector('.brand-mark');
+    const a = mark.getBoundingClientRect(), b = target.getBoundingClientRect();
+    if (a.width && b.width) {
+      const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+      mark.style.animation = 'none'; mark.style.opacity = '1'; mark.style.transform = 'none';
+      mark.getBoundingClientRect();                     // lock the start position before flying
+      mark.style.transform = `translate(${dx}px, ${dy}px) scale(${b.width / a.width})`;
+    }
+    intro.classList.add('out');
+    setTimeout(finish, 600);
+  };
+  const timer = setTimeout(land, 2300);
+  intro.addEventListener('click', () => { clearTimeout(timer); land(); }, { once: true });
+}
+
 /* ── Start ──────────────────────────────────────────────────────────── */
 function start() {
   const prefs = read(PREFS_KEY);
@@ -1566,8 +1595,7 @@ function start() {
     const id = S.byId.has(deepLink) ? deepLink : Number(deepLink);
     if (S.byId.has(id)) openDetail(id, null);
   };
-  // The title greets you while the app opens, then folds into the logo mark.
-  setTimeout(() => $('brand').classList.add('is-mark'), 1400);
+  runIntro();
   loadData();
   loadWeather();
   initPwa();
