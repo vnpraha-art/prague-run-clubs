@@ -204,6 +204,10 @@ function pragueOffsetMin(ms) {
   const p = pragueParts(new Date(ms));
   return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - ms) / 60000);
 }
+// After 8 PM today's runs are over, so the app opens on tomorrow until you pick a day yourself.
+const LATE_MIN = 20 * 60;
+let autoDay = true;
+function defaultDay() { return T.now >= LATE_MIN ? 1 : 0; }
 function refreshClock() {
   const p = pragueParts(new Date());
   const base = Date.UTC(p.year, p.month - 1, p.day);
@@ -1041,7 +1045,7 @@ function setView(view) {
   if (!desk.matches && S.snap === 'peek') setSnap('half');
 }
 function setDay(i, fit = true) {
-  S.dayIdx = i;
+  S.dayIdx = i; autoDay = false;
   renderAll(); markSelected();
   if (fit && !S.sel) fitToDay(true);
 }
@@ -1440,7 +1444,7 @@ function initEvents() {
       const raw = t.dataset.open, id = S.byId.has(raw) ? raw : Number(raw);
       openDetail(id, t.dataset.day || null);
     } else if (t.dataset.dayIdx != null) {
-      if (t.dataset.go === 'day' || S.view !== 'day') { S.dayIdx = +t.dataset.dayIdx; setView('day'); fitToDay(true); }
+      if (t.dataset.go === 'day' || S.view !== 'day') { S.dayIdx = +t.dataset.dayIdx; autoDay = false; setView('day'); fitToDay(true); }
       else setDay(+t.dataset.dayIdx);
     } else if (t.getAttribute('role') === 'tab') setView(t.dataset.view);
     else if (t.dataset.filter) toggleFilter(t.dataset.filter, t.dataset.v);
@@ -1513,8 +1517,11 @@ function initEvents() {
 }
 function tick() {
   const dayChanged = refreshClock();
-  if (dayChanged) S.dayIdx = 0;
+  if (dayChanged) autoDay = true;
+  const prev = S.dayIdx;
+  if (autoDay) S.dayIdx = defaultDay();
   renderAll(); markSelected();
+  if (S.dayIdx !== prev && !S.sel && S.view === 'day') fitToDay(true);
   if (S.sel) {
     // keep the open detail's countdown current without closing an open calendar menu
     const menu = $('calMenu');
@@ -1602,6 +1609,7 @@ function start() {
   if (prefs && typeof prefs === 'object') S.prefs = { theme: prefs.theme || 'auto', saved: Array.isArray(prefs.saved) ? prefs.saved : [] };
   S.saved = new Set(S.prefs.saved);
   refreshClock();
+  S.dayIdx = defaultDay();
   applyTheme();
   initEvents();
   initSheet();
