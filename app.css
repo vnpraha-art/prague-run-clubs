@@ -155,7 +155,7 @@ html.has-intro .brand { visibility: hidden; }
 /* Safari tint strips: solid colours at the very top and bottom edge for the browser bars to match. */
 .edge-tint { position: fixed; left: 0; right: 0; height: 3px; z-index: 40; pointer-events: none; }
 .edge-top { top: 0; background: var(--tint-top); }
-.edge-bottom { bottom: 0; background: var(--tint-bottom); }
+.edge-bottom { bottom: 0; height: calc(3px + var(--safe-b)); background: var(--tint-bottom); }
 @media (display-mode: standalone) { .edge-tint { display: none; } }
 
 /* ── Map ────────────────────────────────────────────────────────────── */

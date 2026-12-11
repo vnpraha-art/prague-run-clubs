@@ -11,8 +11,7 @@
   <meta property="og:url" content="https://praguerunclubs.vercel.app/">
   <meta property="og:image" content="https://praguerunclubs.vercel.app/icon-512.png">
   <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#080808" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F2F2F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080808" id="themeColor">
   <meta name="color-scheme" content="dark light">
 
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -35,6 +34,8 @@
       try { var sp = JSON.parse(localStorage.getItem('prc_prefs_v1') || '{}'); if (sp.theme && (sp.theme !== 'auto' || sp.themeSet)) pref = sp.theme; } catch (e) {}
       var dark = pref === 'dark' || (pref === 'auto' && !window.matchMedia('(prefers-color-scheme: light)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      // Safari tints its bars from this before the app script runs, so set it to the chosen theme right away.
+      document.getElementById('themeColor').setAttribute('content', dark ? '#080808' : '#F2F2F2');
       // Intro (a loud poster of the name, then the logo) plays once per visit, never with reduced motion.
       try {
         if (!sessionStorage.getItem('prc_intro') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
