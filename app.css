@@ -20,26 +20,32 @@
   --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --gold: #F4B63F;          /* Prague's flag: gold over red */
-  --gold-ink: #1B1403;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
+/* Dark: navy glass, neon pink → violet. Cyan marks runs starting soon. */
 html[data-theme="dark"] {
-  --bg: #0A1120; --sheet: #0F192C; --raise: #18243B; --line: #23314C;
-  --ink: #EEF2F9; --dim: #A6B1C9; --faint: #7C8AA8;
-  --accent: #F4B63F; --hot: #FF6A5E; --hot-fill: #E8453C;
-  --glass: rgba(15, 25, 44, .84);
-  --shadow: 0 -14px 44px rgba(2, 6, 16, .6);
-  --pin: #F4B63F; --pin-ink: #1B1403; --pin-idle: #8E9BB8; --pin-ring: #0A1120; --mark: #F4B63F;
+  --bg: #0B1430; --sheet: #101C3E; --raise: #1A2750; --chip: rgba(255, 255, 255, .07); --line: rgba(255, 255, 255, .12);
+  --ink: #F3F5FB; --dim: #B8C1DA; --faint: #8C97B5;
+  --accent: #FF6FB5; --hot: #5CF0FF; --hot-fill: #0A9FB5;
+  --g1: #FF4FA3; --g2: #8B5CFF;
+  --gold: #FF4FA3; --gold-ink: #FFFFFF;
+  --glass: rgba(16, 28, 62, .6); --glass-sheet: rgba(14, 24, 56, .6);
+  --glass-edge: rgba(255, 255, 255, .14); --glass-hi: rgba(255, 255, 255, .22);
+  --shadow: 0 -20px 60px rgba(2, 6, 20, .45);
+  --pin: #FF4FA3; --pin-ink: #FFFFFF; --pin-idle: #9AA6C6; --pin-ring: #0B1430; --mark: #FF4FA3;
   color-scheme: dark;
 }
+/* Light: frosted bone, neon orange → pink. */
 html[data-theme="light"] {
-  --bg: #E6EBF1; --sheet: #FBFCFE; --raise: #EDF1F6; --line: #D6DDE8;
-  --ink: #0D1830; --dim: #46536D; --faint: #66728A;
-  --accent: #8A5A00; --hot: #C22A22; --hot-fill: #D8362D;
-  --glass: rgba(251, 252, 254, .88);
-  --shadow: 0 -10px 36px rgba(13, 24, 48, .18);
-  --pin: #0D1830; --pin-ink: #FFFFFF; --pin-idle: #5D6A85; --pin-ring: #FFFFFF; --mark: #DB9A1B;
+  --bg: #E9E5DD; --sheet: #F7F5F0; --raise: #EEEAE2; --chip: rgba(40, 30, 20, .06); --line: rgba(40, 30, 20, .11);
+  --ink: #171717; --dim: #4F4B45; --faint: #6F6A61;
+  --accent: #D9480F; --hot: #C2185B; --hot-fill: #E91E63;
+  --g1: #FF6A1A; --g2: #FF3D7F;
+  --gold: #FF5F1F; --gold-ink: #FFFFFF;
+  --glass: rgba(250, 247, 240, .62); --glass-sheet: rgba(250, 247, 240, .6);
+  --glass-edge: rgba(255, 255, 255, .7); --glass-hi: rgba(255, 255, 255, .9);
+  --shadow: 0 -16px 48px rgba(60, 40, 20, .16);
+  --pin: #171717; --pin-ink: #FFFFFF; --pin-idle: #8A847A; --pin-ring: #FFFFFF; --mark: #FF5F1F;
   color-scheme: light;
 }
 
@@ -398,6 +404,54 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 .install-text { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; color: var(--dim); }
 .install-text strong { display: block; font-size: 14px; color: var(--ink); }
 .install-text svg { display: inline-block; vertical-align: -3px; }
+
+/* ── Glass and gradients ───────────────────────────────────────────── */
+/* The sheet and the top controls are frosted glass over the map; accents are a two-colour gradient. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sheet {
+    background:
+      radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--g1) 18%, transparent), transparent 60%),
+      radial-gradient(90% 50% at 100% 10%, color-mix(in srgb, var(--g2) 16%, transparent), transparent 65%),
+      var(--glass-sheet);
+    backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
+    box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-edge), var(--shadow);
+  }
+  .brand, .ibtn:not(.flat):not([aria-pressed="true"]) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04)), var(--glass-sheet);
+    backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-edge), 0 6px 20px rgba(2, 6, 20, .22);
+  }
+  /* Detail and filter panes sit on the same glass; hide the list underneath while one is open. */
+  @supports selector(:has(*)) {
+    .pane, .f-foot { background: transparent; }
+    .sheet:has(> .pane:not([hidden])) > .sheet-head,
+    .sheet:has(> .pane:not([hidden])) > .scroll { visibility: hidden; }
+  }
+}
+.tabs, .find, .opt, .btn:not(.primary) { background: var(--chip); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .06); }
+.tabs button[aria-selected="true"], .seg button[aria-pressed="true"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .08)), var(--chip);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 2px 8px rgba(0, 0, 0, .16);
+}
+.btn.primary, .day[aria-pressed="true"], .opt[aria-pressed="true"], .find.on, .ibtn[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--g1), var(--g2)); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 24px color-mix(in srgb, var(--g1) 38%, transparent);
+}
+.day[aria-pressed="true"] .day-n { color: #fff; }
+.day[aria-pressed="true"] .day-load i { background: #fff; }
+.day-load i, .dot { background: linear-gradient(90deg, var(--g1), var(--g2)); }
+.next-time {
+  background: linear-gradient(120deg, var(--ink) 30%, var(--g1) 75%, var(--g2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.pin-time { background: linear-gradient(135deg, var(--g1), var(--g2)); color: #fff; }
+
+/* People who ask for less transparency get solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  .sheet, .brand, .ibtn:not(.flat):not([aria-pressed="true"]) { background: var(--sheet) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .pane, .f-foot { background: var(--sheet) !important; }
+  .sheet > .sheet-head, .sheet > .scroll { visibility: visible !important; }
+}
 
 /* ── Wide screens: the sheet docks as a side panel ──────────────────── */
 @media (min-width: 860px) {

@@ -1134,13 +1134,13 @@ function theme() { return document.documentElement.dataset.theme; }
 
 function mapStyle(th) {
   const P = th === 'dark' ? {
-    bg: '#0A1120', urban: '#0D1527', water: '#17407A', park: '#0F2B2A', wood: '#0D2725',
-    r0: '#151F35', r1: '#1D2A46', r2: '#283A5C', r3: '#324872', path: '#3B5281', rail: '#1B2640',
-    bldg: '#162238', label: '#8391B0', labelHi: '#C6D0E6', halo: '#0A1120', waterLabel: '#6FA4E6', parkLabel: '#55A595',
+    bg: '#0B1430', urban: '#0E1838', water: '#26317C', park: '#10283A', wood: '#0F2536',
+    r0: '#16224A', r1: '#1E2C5A', r2: '#2A3A70', r3: '#3A3F86', path: '#4A4F9A', rail: '#1A2550',
+    bldg: '#172453', label: '#8E98BE', labelHi: '#D4DAF0', halo: '#0B1430', waterLabel: '#A99CFF', parkLabel: '#6FC1B0',
   } : {
-    bg: '#E9EDF2', urban: '#E4E9F0', water: '#9CC2EC', park: '#CBE4D0', wood: '#BEDCC5',
-    r0: '#F4F6F9', r1: '#FBFCFD', r2: '#FFFFFF', r3: '#FFFFFF', path: '#B3BDCC', rail: '#CDD4DF',
-    bldg: '#D8DEE8', label: '#5B6780', labelHi: '#1D2A46', halo: '#F1F4F8', waterLabel: '#2E6BB3', parkLabel: '#2F7A5A',
+    bg: '#ECE8E0', urban: '#E6E1D7', water: '#B3D1EA', park: '#D5E3C8', wood: '#C9DCBC',
+    r0: '#F6F3EE', r1: '#FBF9F5', r2: '#FFFFFF', r3: '#FFF1E6', path: '#C2B8A8', rail: '#D6CFC3',
+    bldg: '#DED8CC', label: '#6B645A', labelHi: '#2A2620', halo: '#F3F0EA', waterLabel: '#3C78A8', parkLabel: '#4F7A3E',
   };
   const src = (layer) => ({ source: 'omt', 'source-layer': layer });
   const isLine = ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false];
@@ -1393,7 +1393,7 @@ function applyTheme() {
   const th = pref === 'auto' ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
   const changed = theme() !== th;
   document.documentElement.dataset.theme = th;
-  document.querySelector('meta[name="theme-color"]').content = th === 'dark' ? '#0A1120' : '#E6EBF1';
+  document.querySelector('meta[name="theme-color"]').content = th === 'dark' ? '#0B1430' : '#E9E5DD';
   document.querySelectorAll('[data-theme-pref]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themePref === pref));
   if (changed && map) map.setStyle(mapStyle(th));
 }
