@@ -1032,6 +1032,22 @@ function clearFilters() {
   if (!S.finder) fitToDay(true);
 }
 
+// The logo takes you home: everything closed, filters off, back on the default day with the map fitted.
+function goHome() {
+  if (S.sel) closeDetail({ silent: true });
+  if (S.finder) closeFinder({ fromHistory: true });
+  if (el.about.open) el.about.close();
+  if (history.state) history.replaceState(null, '', location.pathname + location.search);
+  for (const g of FILTER_GROUPS) S.f[g.key].clear();
+  S.f.free = false; S.f.saved = false;
+  S.q = ''; el.search.value = '';
+  autoDay = true; S.dayIdx = defaultDay();
+  setView('day');
+  if (!desk.matches) setSnap('half');
+  el.scroll.scrollTop = 0;
+  fitToDay(true);
+}
+
 /* ── Views ──────────────────────────────────────────────────────────── */
 function setView(view) {
   S.view = view;
@@ -1636,6 +1652,9 @@ function start() {
     const id = S.byId.has(deepLink) ? deepLink : Number(deepLink);
     if (S.byId.has(id)) openDetail(id, null);
   };
+  const brand = $('brand');
+  brand.addEventListener('click', goHome);
+  brand.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } });
   runIntro();
   loadData();
   loadWeather();

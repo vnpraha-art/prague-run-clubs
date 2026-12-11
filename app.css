@@ -600,3 +600,5 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 .sheet .bar, .sheet .scroll { transition: opacity .2s ease; }
 .sheet[data-snap="peek"]:not(.dragging) .bar, .sheet[data-snap="peek"]:not(.dragging) .scroll { opacity: 0; pointer-events: none; }
 @media (min-width: 860px) { .sheet[data-snap="peek"]:not(.dragging) .bar, .sheet[data-snap="peek"]:not(.dragging) .scroll { opacity: 1; pointer-events: auto; } }
+
+.brand { cursor: pointer; }
