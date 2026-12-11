@@ -1566,6 +1566,8 @@ function start() {
     const id = S.byId.has(deepLink) ? deepLink : Number(deepLink);
     if (S.byId.has(id)) openDetail(id, null);
   };
+  // The title greets you while the app opens, then folds into the logo mark.
+  setTimeout(() => $('brand').classList.add('is-mark'), 1400);
   loadData();
   loadWeather();
   initPwa();
