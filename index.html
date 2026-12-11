@@ -26,6 +26,7 @@
 
   <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/shantell-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/permanent-marker-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/app.css">
 
   <!-- Set the theme before first paint so there is no flash -->
@@ -35,7 +36,7 @@
       try { pref = (JSON.parse(localStorage.getItem('prc_prefs_v1') || '{}').theme) || 'auto'; } catch (e) {}
       var dark = pref === 'dark' || (pref === 'auto' && !window.matchMedia('(prefers-color-scheme: light)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      // Intro (title folds into the logo) plays once per visit, never with reduced motion.
+      // Intro (the name is written out, then folds into the logo) plays once per visit, never with reduced motion.
       try {
         if (!sessionStorage.getItem('prc_intro') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           document.documentElement.classList.add('has-intro');
@@ -56,7 +57,13 @@
         <circle class="bm-dot" cx="122" cy="-80" r="50"/>
       </g>
     </svg>
-    <p class="intro-title"><span>Prague</span><span>Run Clubs</span></p>
+    <svg class="intro-word" viewBox="48 58 564 222" role="img" aria-label="Prague Run Clubs">
+      <text class="iw-prague" x="96" y="112" transform="rotate(-6 96 112)">Prague</text>
+      <text class="iw-run" x="78" y="236">Run</text>
+      <text class="iw-clubs" x="318" y="236" fill="url(#introGrad)">Clubs</text>
+      <path class="iw-loop" pathLength="1" stroke="url(#introGrad)" d="M72.6 167.3L81.9 160.5L92.4 154.6L103.9 149.5L116.1 145.4L128.9 142.3L141.8 140.1L154.9 138.9L167.8 138.6L180.5 139.2L192.8 140.6L204.7 142.8L216.1 145.7L226.9 149.4L236.9 153.8L246.0 159.0L254.2 164.8L261.1 171.3L266.7 178.5L270.8 186.1L273.2 194.1L273.7 202.4L272.5 210.8L269.3 219.0L264.3 227.0L257.6 234.6L249.4 241.5L239.8 247.7L229.2 253.0L217.7 257.5L205.7 260.9L193.3 263.5L180.8 265.1L168.3 265.8L155.9 265.7L143.9 264.7L132.2 263.0L121.0 260.6L110.4 257.4L100.3 253.6L91.1 249.0L82.7 243.7L75.3 237.8L69.2 231.3L64.5 224.2L61.3 216.7L59.8 208.8L60.0 200.8L62.1 192.7L66.0 184.9L71.6 177.4L78.8 170.4L87.3 164.1L97.1 158.5L107.7 153.8L119.1 150.0L130.8 147.1L142.8 145.1L154.9 144.0L166.8 143.7L178.5 144.2"/>
+      <path class="iw-under" pathLength="1" d="M323 270 C 412 260, 507 268, 596 254"/>
+    </svg>
   </div>
 </div>
 

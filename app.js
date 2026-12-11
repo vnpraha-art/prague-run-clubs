@@ -1646,7 +1646,7 @@ function runIntro() {
     setTimeout(finish, 600);
     setTimeout(runLap, 900);                           // the dot does a victory lap once it lands
   };
-  const timer = setTimeout(land, 2300);
+  const timer = setTimeout(land, 3500);
   intro.addEventListener('click', () => { clearTimeout(timer); land(); }, { once: true });
 }
 
