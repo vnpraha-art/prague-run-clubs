@@ -26,7 +26,6 @@
 
   <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/shantell-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/permanent-marker-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/app.css">
 
   <!-- Set the theme before first paint so there is no flash -->
@@ -36,7 +35,7 @@
       try { pref = (JSON.parse(localStorage.getItem('prc_prefs_v1') || '{}').theme) || 'auto'; } catch (e) {}
       var dark = pref === 'dark' || (pref === 'auto' && !window.matchMedia('(prefers-color-scheme: light)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      // Intro (the name is written out, then folds into the logo) plays once per visit, never with reduced motion.
+      // Intro (a loud poster of the name, then the logo) plays once per visit, never with reduced motion.
       try {
         if (!sessionStorage.getItem('prc_intro') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           document.documentElement.classList.add('has-intro');
@@ -48,6 +47,35 @@
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
+  <div class="poster" role="img" aria-label="Prague Run Clubs">
+    <div class="pz-type">
+      <div class="pz-l1">Prague</div>
+      <div class="pz-l2">
+        <svg class="pz-d pz-hash" viewBox="0 0 110 120"><path pathLength="1" d="M42 12C38 45 33 80 27 110"/><path pathLength="1" d="M80 8C76 42 71 78 64 108"/><path pathLength="1" d="M10 42C40 38 70 36 102 34"/><path pathLength="1" d="M6 80C36 76 66 74 98 71"/></svg>
+        Run
+        <svg class="pz-d pz-arrow" viewBox="0 0 140 130"><path pathLength="1" d="M118 8C140 40 120 84 80 96C60 102 44 100 30 92"/><path pathLength="1" d="M48 76L28 92L52 106"/></svg>
+      </div>
+      <div class="pz-l3">Clubs
+        <svg class="pz-d pz-shoe" viewBox="0 0 240 130">
+          <g class="pz-speed"><path pathLength="1" d="M-20 40H-90"/><path pathLength="1" d="M-14 64H-120"/><path pathLength="1" d="M-24 88H-80"/></g>
+          <rect class="pz-card" x="6" y="4" width="228" height="122" rx="26"/>
+          <path class="pz-sole" d="M28 96C26 104 32 108 42 108H196C212 108 218 100 214 92Z"/>
+          <path d="M30 94C26 76 30 54 44 44L62 38C70 52 84 58 100 56L138 62C162 66 188 74 204 82C214 87 216 92 212 94H30"/>
+          <path d="M62 38C60 30 64 24 72 24"/>
+          <path d="M104 58L96 44M118 60L110 46M132 63L124 49"/>
+          <path class="pz-acc" d="M58 84C92 70 130 72 170 82"/>
+          <path class="pz-tread" d="M50 108V102M80 108V102M110 108V102M140 108V102M170 108V102"/>
+        </svg>
+      </div>
+    </div>
+    <div class="pz-row">
+      <svg class="pz-d pz-squig" viewBox="0 0 150 150"><path pathLength="1" d="M18 140C10 110 40 100 50 80C60 60 30 50 42 30C52 14 78 24 76 46C74 70 100 84 128 70"/><path pathLength="1" d="M108 58L130 70L112 88"/></svg>
+      <div class="pz-sticker"><svg viewBox="0 0 132 132"><defs><path id="pzRing" d="M66 66m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0"/></defs>
+        <circle cx="66" cy="66" r="64"/><text><textPath href="#pzRing" textLength="312" lengthAdjust="spacing">FREE TO JOIN · EVERY RUN IN TOWN ·</textPath></text>
+        <g class="pz-mini" transform="translate(66 66) rotate(-22) scale(.11)"><rect x="-170" y="-86" width="340" height="172" rx="86"/><circle cx="122" cy="-80" r="50"/></g></svg></div>
+    </div>
+    <p class="pz-foot">Every run club in Prague, on one map</p>
+  </div>
   <div class="intro-stage">
     <svg class="intro-mark" id="introMark" viewBox="0 0 512 512">
       <defs><linearGradient id="introGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color: var(--g1)"/><stop offset="1" style="stop-color: var(--g2)"/></linearGradient></defs>
@@ -56,13 +84,6 @@
         <rect class="bm-lane" x="-104" y="-30" width="208" height="60" rx="30" fill="none" stroke="currentColor" stroke-width="14"/>
         <circle class="bm-dot" cx="122" cy="-80" r="50"/>
       </g>
-    </svg>
-    <svg class="intro-word" viewBox="48 58 564 222" role="img" aria-label="Prague Run Clubs">
-      <text class="iw-prague" x="96" y="112" transform="rotate(-6 96 112)">Prague</text>
-      <text class="iw-run" x="78" y="236">Run</text>
-      <text class="iw-clubs" x="318" y="236" fill="url(#introGrad)">Clubs</text>
-      <path class="iw-loop" pathLength="1" stroke="url(#introGrad)" d="M72.6 167.3L81.9 160.5L92.4 154.6L103.9 149.5L116.1 145.4L128.9 142.3L141.8 140.1L154.9 138.9L167.8 138.6L180.5 139.2L192.8 140.6L204.7 142.8L216.1 145.7L226.9 149.4L236.9 153.8L246.0 159.0L254.2 164.8L261.1 171.3L266.7 178.5L270.8 186.1L273.2 194.1L273.7 202.4L272.5 210.8L269.3 219.0L264.3 227.0L257.6 234.6L249.4 241.5L239.8 247.7L229.2 253.0L217.7 257.5L205.7 260.9L193.3 263.5L180.8 265.1L168.3 265.8L155.9 265.7L143.9 264.7L132.2 263.0L121.0 260.6L110.4 257.4L100.3 253.6L91.1 249.0L82.7 243.7L75.3 237.8L69.2 231.3L64.5 224.2L61.3 216.7L59.8 208.8L60.0 200.8L62.1 192.7L66.0 184.9L71.6 177.4L78.8 170.4L87.3 164.1L97.1 158.5L107.7 153.8L119.1 150.0L130.8 147.1L142.8 145.1L154.9 144.0L166.8 143.7L178.5 144.2"/>
-      <path class="iw-under" pathLength="1" d="M323 270 C 412 260, 507 268, 596 254"/>
     </svg>
   </div>
 </div>

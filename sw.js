@@ -11,7 +11,7 @@
 
    Bump VERSION when you change this file or add files to SHELL, so old caches are cleared. */
 
-const VERSION = 'prc-v11';
+const VERSION = 'prc-v12';
 const SHELL_CACHE = VERSION + '-shell';
 const MAP_CACHE = 'prc-map-v1';           // kept across app versions so tiles are not re-downloaded
 const MAP_HOST = 'tiles.openfreemap.org';
@@ -22,7 +22,7 @@ const NETWORK_FIRST = ['/', '/index.html', '/app.css', '/app.js'];
 const SHELL = [
   '/', '/app.css', '/app.js',
   '/manifest.webmanifest', '/clubs-snapshot.json',
-  '/fonts/archivo-latin.woff2', '/fonts/archivo-latin-ext.woff2', '/fonts/shantell-latin.woff2', '/fonts/shantell-latin-ext.woff2', '/fonts/permanent-marker-latin.woff2',
+  '/fonts/archivo-latin.woff2', '/fonts/archivo-latin-ext.woff2', '/fonts/shantell-latin.woff2', '/fonts/shantell-latin-ext.woff2',
   '/vendor/maplibre-gl.js', '/vendor/maplibre-gl.css',
   '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png', '/favicon-32.png'
 ];
