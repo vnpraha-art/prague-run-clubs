@@ -1592,7 +1592,7 @@ function runIntro() {
     intro.classList.add('out');
     setTimeout(finish, 600);
   };
-  const timer = setTimeout(land, 2300);
+  const timer = setTimeout(land, 4000);
   intro.addEventListener('click', () => { clearTimeout(timer); land(); }, { once: true });
 }
 

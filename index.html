@@ -34,7 +34,7 @@
       try { pref = (JSON.parse(localStorage.getItem('prc_prefs_v1') || '{}').theme) || 'auto'; } catch (e) {}
       var dark = pref === 'dark' || (pref === 'auto' && !window.matchMedia('(prefers-color-scheme: light)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      // Intro (title folds into the logo) plays once per visit, never with reduced motion.
+      // Intro (a loud poster of the name, then the logo) plays once per visit, never with reduced motion.
       try {
         if (!sessionStorage.getItem('prc_intro') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           document.documentElement.classList.add('has-intro');
@@ -46,6 +46,24 @@
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
+  <div class="poster" role="img" aria-label="Prague Run Clubs">
+    <div class="pz-type">
+      <div class="pz-l1">Prague</div>
+      <div class="pz-l2">
+        <svg class="pz-d pz-hash" viewBox="0 0 110 120"><path pathLength="1" d="M42 12C38 45 33 80 27 110"/><path pathLength="1" d="M80 8C76 42 71 78 64 108"/><path pathLength="1" d="M10 42C40 38 70 36 102 34"/><path pathLength="1" d="M6 80C36 76 66 74 98 71"/></svg>
+        Run
+      </div>
+      <div class="pz-l3">Clubs
+      </div>
+    </div>
+    <div class="pz-row">
+      <svg class="pz-d pz-squig" viewBox="0 0 150 150"><path pathLength="1" d="M18 140C10 110 40 100 50 80C60 60 30 50 42 30C52 14 78 24 76 46C74 70 100 84 128 70"/><path pathLength="1" d="M108 58L130 70L112 88"/></svg>
+      <div class="pz-sticker"><svg viewBox="0 0 132 132"><defs><path id="pzRing" d="M66 66m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0"/></defs>
+        <circle cx="66" cy="66" r="64"/><text><textPath href="#pzRing" textLength="312" lengthAdjust="spacing">FREE TO JOIN · EVERY RUN IN TOWN ·</textPath></text>
+        <g class="pz-mini" transform="translate(66 66) rotate(-22) scale(.11)"><rect x="-170" y="-86" width="340" height="172" rx="86"/><circle cx="122" cy="-80" r="50"/></g></svg></div>
+    </div>
+    <p class="pz-foot">Every run club in Prague, on one map</p>
+  </div>
   <div class="intro-stage">
     <svg class="intro-mark" id="introMark" viewBox="0 0 512 512">
       <defs><linearGradient id="introGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color: var(--g1)"/><stop offset="1" style="stop-color: var(--g2)"/></linearGradient></defs>
@@ -55,7 +73,6 @@
         <circle class="bm-dot" cx="122" cy="-80" r="50"/>
       </g>
     </svg>
-    <p class="intro-title"><span>Prague</span><span>Run Clubs</span></p>
   </div>
 </div>
 

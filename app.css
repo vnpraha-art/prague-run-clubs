@@ -78,7 +78,7 @@ svg { display: block; flex-shrink: 0; }
 .intro { display: none; }
 html.has-intro .intro {
   display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; cursor: pointer;
-  animation: intro-failsafe .4s ease 4s forwards;      /* never block the app if the script is late */
+  animation: intro-failsafe .4s ease 6s forwards;      /* never block the app if the script is late */
 }
 html.has-intro .intro::before {
   content: ''; position: absolute; inset: 0;
@@ -91,24 +91,57 @@ html.has-intro .intro::before {
 html.has-intro .intro.out { pointer-events: none; }
 html.has-intro .intro.out::before { opacity: 0; }
 .intro-stage { position: relative; display: grid; place-items: center; }
-.intro-title {
-  display: grid; justify-items: center; color: var(--ink); text-align: center;
-  font-size: clamp(34px, 11vw, 56px); line-height: .95; font-stretch: 125%; font-weight: 800; letter-spacing: -.035em;
-  animation: intro-title-in .55s var(--ease) both, intro-title-out .45s var(--ease) .95s forwards;
+/* The poster: huge type slams in, a hashtag and a squiggle get drawn, a sticker spins. */
+.poster {
+  position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  --u: min(1vw, 4.4px); color: #fff; overflow: hidden;
+  background:
+    linear-gradient(rgba(255, 255, 255, .09) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(90deg, rgba(255, 255, 255, .09) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(165deg, #FF6A1A, #FF5A3A 45%, #FF3D7F);
+  animation: pz-out .35s ease 2.9s forwards;
 }
-.intro-title span:last-child {
-  background: linear-gradient(100deg, var(--g1), var(--g2)); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+.pz-type { display: grid; justify-items: center; text-transform: uppercase; font-weight: 900; font-stretch: 125%; line-height: .84; letter-spacing: -.045em; }
+.pz-l1 { font-size: calc(var(--u) * 15.5); clip-path: inset(0 100% 0 0); animation: pz-wipe .45s cubic-bezier(.6, 0, .2, 1) .15s forwards; }
+.pz-l2 { position: relative; z-index: 2; font-size: calc(var(--u) * 28); padding-left: calc(var(--u) * 13); opacity: 0; animation: pz-slam .42s cubic-bezier(.2, 1.4, .4, 1) .45s forwards; }
+.pz-l3 { position: relative; font-size: calc(var(--u) * 22); opacity: 0; animation: pz-slam .42s cubic-bezier(.2, 1.4, .4, 1) .7s forwards; }
+.pz-d { position: absolute; overflow: visible; }
+.pz-d path { fill: none; stroke: var(--dot); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+html[data-theme] .pz-d path { stroke: #5CF0FF; }
+.pz-hash { left: calc(var(--u) * -2); top: 6%; width: calc(var(--u) * 19); height: calc(var(--u) * 21); }
+.pz-hash path { stroke-width: 12; animation: pz-draw .16s ease-out forwards; }
+.pz-hash path:nth-child(1) { animation-delay: 1s; } .pz-hash path:nth-child(2) { animation-delay: 1.12s; }
+.pz-hash path:nth-child(3) { animation-delay: 1.24s; } .pz-hash path:nth-child(4) { animation-delay: 1.36s; }
+.pz-row { position: absolute; left: 50%; bottom: calc(var(--safe-b, 0px) + 96px); translate: -50% 0; width: min(100%, 460px); display: flex; justify-content: space-between; align-items: center; padding: 0 calc(var(--u) * 7); }
+.pz-row .pz-squig { position: relative; width: calc(var(--u) * 30); height: calc(var(--u) * 30); }
+.pz-squig path { stroke-width: 10; animation: pz-draw .5s ease-out 2.1s forwards; }
+.pz-squig path + path { animation-delay: 2.55s; animation-duration: .16s; }
+.pz-sticker { width: calc(var(--u) * 32); height: calc(var(--u) * 32); opacity: 0; transform: scale(0) rotate(-90deg);
+  animation: pz-pop .45s cubic-bezier(.2, 1.5, .4, 1) 2.3s forwards; }
+.pz-sticker svg { width: 100%; height: 100%; animation: spin 9s linear infinite; }
+.pz-sticker circle { fill: #5CF0FF; }
+.pz-sticker text { font-family: var(--font); font-weight: 900; font-stretch: 125%; font-size: 12.5px; fill: #0B1430; }
+.pz-mini rect { fill: none; stroke: #0B1430; stroke-width: 44; }
+.pz-mini circle { fill: #FF3D7F; stroke: #5CF0FF; stroke-width: 24; }
+.pz-foot { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b, 0px) + 42px); text-align: center; margin: 0; font-weight: 600; font-size: 15px; letter-spacing: .01em; opacity: 0; animation: pz-fade-in .4s ease 2.6s forwards; }
+@keyframes pz-wipe { to { clip-path: inset(0 -10% 0 0); } }
+@keyframes pz-slam { 0% { opacity: 0; transform: scale(1.45) rotate(-3deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes pz-draw { to { stroke-dashoffset: 0; } }
+@keyframes pz-run { 0% { transform: translateX(-140vw) rotate(-8deg); } 70% { transform: translateX(3vw) rotate(4deg); } 100% { transform: rotate(-6deg); } }
+@keyframes pz-pop { to { opacity: 1; transform: rotate(-12deg); } }
+@keyframes pz-fade { to { opacity: 0; } }
+@keyframes pz-fade-in { to { opacity: 1; } }
+@keyframes pz-out { to { opacity: 0; transform: scale(1.08); visibility: hidden; } }
 .intro-mark {
   position: absolute; left: 50%; top: 50%; width: 132px; height: 132px; margin: -66px 0 0 -66px; color: var(--ink);
   opacity: 0; transform: scale(.35) rotate(-140deg);
-  animation: intro-mark-in .8s cubic-bezier(.2, 1.1, .3, 1) 1.05s forwards;
+  animation: intro-mark-in .6s cubic-bezier(.2, 1.1, .3, 1) 3.05s forwards;
   transition: transform .55s cubic-bezier(.6, 0, .2, 1);
 }
-.intro-mark .bm-track { stroke-dasharray: 877; stroke-dashoffset: 877; animation: intro-draw 1s var(--ease) 1.1s forwards; }
+.intro-mark .bm-track { stroke-dasharray: 877; stroke-dashoffset: 877; animation: intro-draw .7s var(--ease) 3.05s forwards; }
 .intro-mark .bm-lane { opacity: .28; }
 .intro-mark .bm-dot { fill: var(--dot); stroke: var(--bg); stroke-width: 24; transform: scale(0); transform-box: fill-box; transform-origin: center;
-  animation: intro-dot .45s cubic-bezier(.3, 1.6, .5, 1) 1.7s forwards; }
+  animation: intro-dot .4s cubic-bezier(.3, 1.6, .5, 1) 3.5s forwards; }
 @keyframes intro-title-in { from { opacity: 0; transform: translateY(14px) scale(.96); filter: blur(6px); } }
 @keyframes intro-title-out { to { opacity: 0; transform: scale(.7); filter: blur(10px); letter-spacing: -.12em; } }
 @keyframes intro-mark-in { to { opacity: 1; transform: none; } }
