@@ -22,18 +22,18 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
-/* Dark: navy glass, neon pink → violet. Cyan marks runs starting soon. */
+/* Dark: navy glass, neon orange → pink. Cyan marks runs starting soon. */
 html[data-theme="dark"] {
   --bg: #0B1430; --sheet: #101C3E; --raise: #1A2750; --chip: rgba(255, 255, 255, .07); --line: rgba(255, 255, 255, .12);
   --ink: #F3F5FB; --dim: #B8C1DA; --faint: #8C97B5;
-  --accent: #FF6FB5; --hot: #5CF0FF; --hot-fill: #0A9FB5;
-  --g1: #FF4FA3; --g2: #8B5CFF; --dot: #5CF0FF;
+  --accent: #FF8A3D; --hot: #5CF0FF; --hot-fill: #0A9FB5;
+  --g1: #FF7A1A; --g2: #FF3D7F; --dot: #5CF0FF;
   --tint-top: #0B1430; --tint-bottom: #121D40;
-  --gold: #FF4FA3; --gold-ink: #FFFFFF;
+  --gold: #FF6A1A; --gold-ink: #FFFFFF;
   --glass: rgba(16, 28, 62, .6); --glass-sheet: rgba(14, 24, 56, .6);
   --glass-edge: rgba(255, 255, 255, .14); --glass-hi: rgba(255, 255, 255, .22);
   --shadow: 0 -20px 60px rgba(2, 6, 20, .45);
-  --pin: #FF4FA3; --pin-ink: #FFFFFF; --pin-idle: #9AA6C6; --pin-ring: #0B1430; --mark: #FF4FA3;
+  --pin: #FF6A1A; --pin-ink: #FFFFFF; --pin-idle: #9AA6C6; --pin-ring: #0B1430; --mark: #FF6A1A;
   color-scheme: dark;
 }
 /* Light: frosted bone, neon orange → pink. */

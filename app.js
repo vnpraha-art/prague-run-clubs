@@ -1134,9 +1134,9 @@ function theme() { return document.documentElement.dataset.theme; }
 
 function mapStyle(th) {
   const P = th === 'dark' ? {
-    bg: '#0B1430', urban: '#0E1838', water: '#26317C', park: '#10283A', wood: '#0F2536',
-    r0: '#16224A', r1: '#1E2C5A', r2: '#2A3A70', r3: '#3A3F86', path: '#4A4F9A', rail: '#1A2550',
-    bldg: '#172453', label: '#8E98BE', labelHi: '#D4DAF0', halo: '#0B1430', waterLabel: '#A99CFF', parkLabel: '#6FC1B0',
+    bg: '#0B1430', urban: '#0E1838', water: '#1F3A7A', park: '#10283A', wood: '#0F2536',
+    r0: '#16224A', r1: '#1E2C5A', r2: '#2A3A70', r3: '#34477C', path: '#46578C', rail: '#1A2550',
+    bldg: '#172453', label: '#8E98BE', labelHi: '#D4DAF0', halo: '#0B1430', waterLabel: '#7FA8FF', parkLabel: '#6FC1B0',
   } : {
     bg: '#ECE8E0', urban: '#E6E1D7', water: '#B3D1EA', park: '#D5E3C8', wood: '#C9DCBC',
     r0: '#F6F3EE', r1: '#FBF9F5', r2: '#FFFFFF', r3: '#FFF1E6', path: '#C2B8A8', rail: '#D6CFC3',
