@@ -1054,7 +1054,7 @@ function setDay(i, fit = true) {
 function peekHeight() { return el.grab.offsetHeight + el.next.offsetHeight + el.safeProbe.offsetHeight; }
 function visibleHeight(snap) {
   const h = el.sheet.offsetHeight;
-  return snap === 'full' ? h : snap === 'half' ? Math.min(h, Math.round(window.innerHeight * HALF)) : peekHeight();
+  return snap === 'full' ? h : snap === 'half' ? Math.min(h, Math.round(window.innerHeight * HALF) + el.safeProbe.offsetHeight) : peekHeight();
 }
 function setSnap(snap) {
   if (snap !== 'full') el.sheet.querySelectorAll('.scrollable').forEach(n => { n.scrollTop = 0; });
