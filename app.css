@@ -87,7 +87,7 @@ svg { display: block; flex-shrink: 0; }
 /* ── Intro: the title folds into the logo, which then flies to its corner ── */
 .intro { display: none; }
 html.has-intro .intro {
-  display: grid; place-items: center; position: absolute; inset: 0; bottom: calc(-1 * var(--bleed)); z-index: 100; cursor: pointer;
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; cursor: pointer;
   animation: intro-failsafe .4s ease 6s forwards;      /* never block the app if the script is late */
 }
 html.has-intro .intro::before {
