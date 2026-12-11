@@ -1393,7 +1393,7 @@ function applyTheme() {
   const th = pref === 'auto' ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
   const changed = theme() !== th;
   document.documentElement.dataset.theme = th;
-  document.querySelector('meta[name="theme-color"]').content = th === 'dark' ? '#0B1430' : '#E9E5DD';
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = th === 'dark' ? '#0B1430' : '#ECE8E0'; });
   document.querySelectorAll('[data-theme-pref]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themePref === pref));
   if (changed && map) map.setStyle(mapStyle(th));
 }

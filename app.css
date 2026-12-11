@@ -28,6 +28,7 @@ html[data-theme="dark"] {
   --ink: #F3F5FB; --dim: #B8C1DA; --faint: #8C97B5;
   --accent: #FF6FB5; --hot: #5CF0FF; --hot-fill: #0A9FB5;
   --g1: #FF4FA3; --g2: #8B5CFF; --dot: #5CF0FF;
+  --tint-top: #0B1430; --tint-bottom: #121D40;
   --gold: #FF4FA3; --gold-ink: #FFFFFF;
   --glass: rgba(16, 28, 62, .6); --glass-sheet: rgba(14, 24, 56, .6);
   --glass-edge: rgba(255, 255, 255, .14); --glass-hi: rgba(255, 255, 255, .22);
@@ -41,6 +42,7 @@ html[data-theme="light"] {
   --ink: #171717; --dim: #4F4B45; --faint: #6F6A61;
   --accent: #D9480F; --hot: #C2185B; --hot-fill: #E91E63;
   --g1: #FF6A1A; --g2: #FF3D7F; --dot: #171717;
+  --tint-top: #ECE8E0; --tint-bottom: #F3EFE8;
   --gold: #FF5F1F; --gold-ink: #FFFFFF;
   --glass: rgba(250, 247, 240, .62); --glass-sheet: rgba(250, 247, 240, .6);
   --glass-edge: rgba(255, 255, 255, .7); --glass-hi: rgba(255, 255, 255, .9);
@@ -52,6 +54,7 @@ html[data-theme="light"] {
 /* ── Base ───────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
+html { background: var(--bg); }
 body {
   font-family: var(--font); font-size: 15px; line-height: 1.4; font-stretch: 100%;
   background: var(--bg); color: var(--ink);
@@ -70,6 +73,12 @@ svg { display: block; flex-shrink: 0; }
 .wide { font-stretch: 125%; font-weight: 800; letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
 .narrow { font-stretch: 75%; font-weight: 600; letter-spacing: .01em; }
 .noscript { position: fixed; inset: auto 16px 16px; padding: 14px; background: var(--sheet); border-radius: 12px; z-index: 99; }
+
+/* Safari tint strips: solid colours at the very top and bottom edge for the browser bars to match. */
+.edge-tint { position: fixed; left: 0; right: 0; height: 3px; z-index: 40; pointer-events: none; }
+.edge-top { top: 0; background: var(--tint-top); }
+.edge-bottom { bottom: 0; background: var(--tint-bottom); }
+@media (display-mode: standalone) { .edge-tint { display: none; } }
 
 /* ── Map ────────────────────────────────────────────────────────────── */
 #map { position: fixed; inset: 0; background: var(--bg); }
