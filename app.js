@@ -1152,13 +1152,13 @@ function theme() { return document.documentElement.dataset.theme; }
 
 function mapStyle(th) {
   const P = th === 'dark' ? {
-    bg: '#0B1430', urban: '#0E1838', water: '#1F3A7A', park: '#10283A', wood: '#0F2536',
-    r0: '#16224A', r1: '#1E2C5A', r2: '#2A3A70', r3: '#34477C', path: '#46578C', rail: '#1A2550',
-    bldg: '#172453', label: '#8E98BE', labelHi: '#D4DAF0', halo: '#0B1430', waterLabel: '#7FA8FF', parkLabel: '#6FC1B0',
+    bg: '#0E0E0E', urban: '#121212', water: '#1D2329', park: '#141A14', wood: '#131813',
+    r0: '#1C1C1C', r1: '#242424', r2: '#2E2E2E', r3: '#3A3A3A', path: '#444444', rail: '#222222',
+    bldg: '#1A1A1A', label: '#8A8A8A', labelHi: '#D8D8D8', halo: '#0E0E0E', waterLabel: '#7C8A99', parkLabel: '#7E9A7E',
   } : {
-    bg: '#ECE8E0', urban: '#E6E1D7', water: '#B3D1EA', park: '#D5E3C8', wood: '#C9DCBC',
-    r0: '#F6F3EE', r1: '#FBF9F5', r2: '#FFFFFF', r3: '#FFF1E6', path: '#C2B8A8', rail: '#D6CFC3',
-    bldg: '#DED8CC', label: '#6B645A', labelHi: '#2A2620', halo: '#F3F0EA', waterLabel: '#3C78A8', parkLabel: '#4F7A3E',
+    bg: '#F2F2F2', urban: '#EDEDED', water: '#D3DBE2', park: '#E2E8DA', wood: '#DAE2D1',
+    r0: '#FAFAFA', r1: '#FFFFFF', r2: '#FFFFFF', r3: '#FFFFFF', path: '#C8C8C8', rail: '#DDDDDD',
+    bldg: '#E4E4E4', label: '#6A6A6A', labelHi: '#1A1A1A', halo: '#F5F5F5', waterLabel: '#5B7186', parkLabel: '#5E7A50',
   };
   const src = (layer) => ({ source: 'omt', 'source-layer': layer });
   const isLine = ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false];
@@ -1411,7 +1411,7 @@ function applyTheme() {
   const th = pref === 'auto' ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
   const changed = theme() !== th;
   document.documentElement.dataset.theme = th;
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = th === 'dark' ? '#0B1430' : '#ECE8E0'; });
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = th === 'dark' ? '#080808' : '#F2F2F2'; });
   document.querySelectorAll('[data-theme-pref]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themePref === pref));
   if (changed && map) map.setStyle(mapStyle(th));
 }

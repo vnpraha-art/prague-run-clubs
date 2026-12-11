@@ -22,32 +22,32 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
-/* Dark: navy glass, neon orange → pink. Cyan marks runs starting soon. */
+/* Dark: near-black and graphite, one loud colour: v1's neon yellow. */
 html[data-theme="dark"] {
-  --bg: #0B1430; --sheet: #101C3E; --raise: #1A2750; --chip: rgba(255, 255, 255, .07); --line: rgba(255, 255, 255, .12);
-  --ink: #F3F5FB; --dim: #B8C1DA; --faint: #8C97B5;
-  --accent: #FF8A3D; --hot: #5CF0FF; --hot-fill: #0A9FB5;
-  --g1: #FF7A1A; --g2: #FF3D7F; --dot: #5CF0FF;
-  --tint-top: #0B1430; --tint-bottom: #121D40;
-  --gold: #FF6A1A; --gold-ink: #FFFFFF;
-  --glass: rgba(16, 28, 62, .6); --glass-sheet: rgba(14, 24, 56, .6);
-  --glass-edge: rgba(255, 255, 255, .14); --glass-hi: rgba(255, 255, 255, .22);
-  --shadow: 0 -20px 60px rgba(2, 6, 20, .45);
-  --pin: #FF6A1A; --pin-ink: #FFFFFF; --pin-idle: #9AA6C6; --pin-ring: #0B1430; --mark: #FF6A1A;
+  --bg: #080808; --sheet: #121212; --raise: #1C1C1C; --chip: rgba(255, 255, 255, .06); --line: rgba(255, 255, 255, .11);
+  --ink: #F2F2F2; --dim: #A8A8A8; --faint: #7A7A7A;
+  --accent: #E8FF47; --hot: #E8FF47; --hot-fill: #FFFFFF; --hot-ink: #080808;
+  --g1: #E8FF47; --g2: #D4F01E; --dot: #FFFFFF; --on-g: #080808;
+  --tint-top: #080808; --tint-bottom: #121212;
+  --gold: #E8FF47; --gold-ink: #080808;
+  --glass: rgba(22, 22, 22, .6); --glass-sheet: rgba(18, 18, 18, .62);
+  --glass-edge: rgba(255, 255, 255, .12); --glass-hi: rgba(255, 255, 255, .18);
+  --shadow: 0 -20px 60px rgba(0, 0, 0, .5);
+  --pin: #E8FF47; --pin-ink: #080808; --pin-idle: #8A8A8A; --pin-ring: #080808; --mark: #E8FF47;
   color-scheme: dark;
 }
-/* Light: frosted bone, neon orange → pink. */
+/* Light: off-white and black, neon yellow only as a fill under black text. */
 html[data-theme="light"] {
-  --bg: #E9E5DD; --sheet: #F7F5F0; --raise: #EEEAE2; --chip: rgba(40, 30, 20, .06); --line: rgba(40, 30, 20, .11);
-  --ink: #171717; --dim: #4F4B45; --faint: #6F6A61;
-  --accent: #D9480F; --hot: #C2185B; --hot-fill: #E91E63;
-  --g1: #FF6A1A; --g2: #FF3D7F; --dot: #171717;
-  --tint-top: #ECE8E0; --tint-bottom: #F3EFE8;
-  --gold: #FF5F1F; --gold-ink: #FFFFFF;
-  --glass: rgba(250, 247, 240, .62); --glass-sheet: rgba(250, 247, 240, .6);
-  --glass-edge: rgba(255, 255, 255, .7); --glass-hi: rgba(255, 255, 255, .9);
-  --shadow: 0 -16px 48px rgba(60, 40, 20, .16);
-  --pin: #171717; --pin-ink: #FFFFFF; --pin-idle: #8A847A; --pin-ring: #FFFFFF; --mark: #FF5F1F;
+  --bg: #F2F2F2; --sheet: #FFFFFF; --raise: #EBEBEB; --chip: rgba(0, 0, 0, .05); --line: rgba(0, 0, 0, .1);
+  --ink: #080808; --dim: #4A4A4A; --faint: #707070;
+  --accent: #080808; --hot: #080808; --hot-fill: #080808; --hot-ink: #E8FF47;
+  --g1: #E8FF47; --g2: #DDF53A; --dot: #080808; --on-g: #080808;
+  --tint-top: #F2F2F2; --tint-bottom: #FFFFFF;
+  --gold: #080808; --gold-ink: #E8FF47;
+  --glass: rgba(255, 255, 255, .62); --glass-sheet: rgba(255, 255, 255, .62);
+  --glass-edge: rgba(255, 255, 255, .8); --glass-hi: rgba(255, 255, 255, .95);
+  --shadow: 0 -16px 48px rgba(0, 0, 0, .12);
+  --pin: #080808; --pin-ink: #080808; --pin-idle: #8C8C8C; --pin-ring: #080808; --mark: #080808;
   color-scheme: light;
 }
 
@@ -96,9 +96,9 @@ html.has-intro .intro.out::before { opacity: 0; }
   position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
   --u: min(1vw, 4.4px); color: #fff; overflow: hidden;
   background:
-    linear-gradient(rgba(255, 255, 255, .09) 1px, transparent 1px) 0 0 / 34px 34px,
-    linear-gradient(90deg, rgba(255, 255, 255, .09) 1px, transparent 1px) 0 0 / 34px 34px,
-    linear-gradient(165deg, #FF6A1A, #FF5A3A 45%, #FF3D7F);
+    linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px) 0 0 / 34px 34px,
+    #080808;
   animation: pz-out .35s ease 2.9s forwards;
 }
 .pz-type { display: grid; justify-items: center; text-transform: uppercase; font-weight: 900; font-stretch: 125%; line-height: .84; letter-spacing: -.045em; }
@@ -107,7 +107,7 @@ html.has-intro .intro.out::before { opacity: 0; }
 .pz-l3 { position: relative; font-size: calc(var(--u) * 22); opacity: 0; animation: pz-slam .42s cubic-bezier(.2, 1.4, .4, 1) .7s forwards; }
 .pz-d { position: absolute; overflow: visible; }
 .pz-d path { fill: none; stroke: var(--dot); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-html[data-theme] .pz-d path { stroke: #5CF0FF; }
+html[data-theme] .pz-d path { stroke: #E8FF47; }
 .pz-hash { left: calc(var(--u) * -2); top: 6%; width: calc(var(--u) * 19); height: calc(var(--u) * 21); }
 .pz-hash path { stroke-width: 12; animation: pz-draw .16s ease-out forwards; }
 .pz-hash path:nth-child(1) { animation-delay: 1s; } .pz-hash path:nth-child(2) { animation-delay: 1.12s; }
@@ -119,10 +119,10 @@ html[data-theme] .pz-d path { stroke: #5CF0FF; }
 .pz-sticker { width: calc(var(--u) * 32); height: calc(var(--u) * 32); opacity: 0; transform: scale(0) rotate(-90deg);
   animation: pz-pop .45s cubic-bezier(.2, 1.5, .4, 1) 2.3s forwards; }
 .pz-sticker svg { width: 100%; height: 100%; animation: spin 9s linear infinite; }
-.pz-sticker circle { fill: #5CF0FF; }
-.pz-sticker text { font-family: var(--font); font-weight: 900; font-stretch: 125%; font-size: 12.5px; fill: #0B1430; }
-.pz-mini rect { fill: none; stroke: #0B1430; stroke-width: 44; }
-.pz-mini circle { fill: #FF3D7F; stroke: #5CF0FF; stroke-width: 24; }
+.pz-sticker circle { fill: #E8FF47; }
+.pz-sticker text { font-family: var(--font); font-weight: 900; font-stretch: 125%; font-size: 12.5px; fill: #080808; }
+.pz-mini rect { fill: none; stroke: #080808; stroke-width: 44; }
+.pz-mini circle { fill: #080808; stroke: #E8FF47; stroke-width: 24; }
 .pz-foot { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b, 0px) + 42px); text-align: center; margin: 0; font-weight: 600; font-size: 15px; letter-spacing: .01em; opacity: 0; animation: pz-fade-in .4s ease 2.6s forwards; }
 @keyframes pz-wipe { to { clip-path: inset(0 -10% 0 0); } }
 @keyframes pz-slam { 0% { opacity: 0; transform: scale(1.45) rotate(-3deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
@@ -191,7 +191,7 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 .pin.is-day.is-tight:not(.is-sel) .pin-time { display: none; }
 .pin.is-day.is-tight:not(.is-sel) .pin-dot { display: block; width: 12px; height: 12px; background: var(--pin); }
 .pin.is-past .pin-time { background: var(--sheet); color: var(--faint); box-shadow: 0 0 0 1.5px var(--line); }
-.pin.is-soon .pin-time, .pin.is-live .pin-time { background: var(--hot-fill); color: #fff; }
+.pin.is-soon .pin-time, .pin.is-live .pin-time { background: var(--hot-fill) !important; color: var(--hot-ink) !important; }
 .pin.is-soon .pin-in::before {
   content: ''; position: absolute; inset: -3px; border-radius: 99px;
   border: 2px solid var(--hot-fill); opacity: 0;
@@ -545,17 +545,14 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
   box-shadow: inset 0 1px 0 var(--glass-hi), 0 2px 8px rgba(0, 0, 0, .16);
 }
 .btn.primary, .day[aria-pressed="true"], .opt[aria-pressed="true"], .find.on, .ibtn[aria-pressed="true"] {
-  background: linear-gradient(135deg, var(--g1), var(--g2)); color: #fff;
+  background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--on-g);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 24px color-mix(in srgb, var(--g1) 38%, transparent);
 }
-.day[aria-pressed="true"] .day-n { color: #fff; }
-.day[aria-pressed="true"] .day-load i { background: #fff; }
+.day[aria-pressed="true"] .day-n { color: var(--on-g); }
+.day[aria-pressed="true"] .day-load i { background: var(--on-g); }
 .day-load i, .dot { background: linear-gradient(90deg, var(--g1), var(--g2)); }
-.next-time {
-  background: linear-gradient(120deg, var(--ink) 30%, var(--g1) 75%, var(--g2));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.pin-time { background: linear-gradient(135deg, var(--g1), var(--g2)); color: #fff; }
+.next-time { color: var(--ink); }
+.pin-time { background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--on-g); }
 
 /* People who ask for less transparency get solid surfaces. */
 @media (prefers-reduced-transparency: reduce) {
