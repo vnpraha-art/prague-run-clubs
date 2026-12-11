@@ -15,6 +15,19 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+@font-face {
+  font-family: 'Shantell Sans';
+  src: url('/fonts/shantell-latin-ext.woff2') format('woff2');
+  font-weight: 300 800; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Shantell Sans';
+  src: url('/fonts/shantell-latin.woff2') format('woff2');
+  font-weight: 300 800; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* ── Tokens ─────────────────────────────────────────────────────────── */
 :root {
   --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -523,6 +536,90 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .pin-time { background: linear-gradient(135deg, var(--g1), var(--g2)); color: #fff; }
+
+/* ── Hand-drawn layer: marker loops, a bouncy hand font, little doodles ── */
+:root { --hand: 'Shantell Sans', var(--font); }
+html[data-theme="dark"] { --paper: rgba(11, 20, 48, .86); --paper-ink: #FFFFFF; }
+html[data-theme="light"] { --paper: rgba(250, 248, 243, .94); --paper-ink: #171717; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.next-time, .next-when, .pin-time, .row-t:not(.word), .d-name, .d-time, .day-n, .empty strong {
+  font-family: var(--hand); font-stretch: 100%; letter-spacing: -.01em;
+  font-variation-settings: 'INFM' 100, 'BNCE' 45;
+}
+.next-time { font-weight: 800; font-size: 36px; position: relative; }
+.next-when { font-weight: 600; font-size: 14px; }
+.row-t:not(.word) { font-weight: 800; font-size: 20px; }
+.d-name { font-weight: 800; font-size: 27px; letter-spacing: -.015em; }
+.d-time { font-weight: 800; font-size: 40px; }
+.day-n { font-weight: 700; font-size: 18px; position: relative; }
+
+.ink { position: absolute; overflow: visible; pointer-events: none; }
+.ink path {
+  fill: none; stroke: url(#inkGrad); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: 0;
+}
+.ink path + path { opacity: 0; }
+.ink.draw path:first-child { animation: ink-draw .6s cubic-bezier(.55, .1, .35, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes ink-draw { from { stroke-dashoffset: 1; } }
+/* "Boil": flick between three takes of the same loop, like hand-drawn animation. */
+.boil path { animation: boil .42s step-end infinite !important; stroke-dashoffset: 0 !important; }
+.boil path:nth-child(2) { animation-delay: -.14s !important; }
+.boil path:nth-child(3) { animation-delay: -.28s !important; }
+@keyframes boil { 0% { opacity: 1; } 33.4% { opacity: 0; } }
+
+/* Map pins: the time on a scrap of paper with a marker loop round it. */
+.pin-time {
+  background: var(--paper); color: var(--paper-ink);
+  font-weight: 800; font-size: 13.5px; line-height: 1.2; padding: 2px 7px 1px;
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  box-shadow: 0 3px 10px rgba(2, 6, 16, .3);
+}
+.pin .ink { inset: -6px -8px; width: calc(100% + 16px); height: calc(100% + 12px); display: none; }
+.pin.is-day .ink { display: block; }
+.pin.is-day.is-tight:not(.is-sel) .ink { display: none; }
+.pin.is-day.is-tight:not(.is-sel) .pin-dot { background: linear-gradient(135deg, var(--g1), var(--g2)); border-radius: 60% 40% 55% 45%; }
+.pin-dot { border-radius: 60% 40% 55% 45% / 45% 55% 45% 55%; }
+.pin.is-soon .pin-time, .pin.is-live .pin-time { background: var(--paper); color: var(--hot); }
+.pin.is-soon .ink path, .pin.is-live .ink path { stroke: var(--hot); stroke-width: 3; }
+.pin.is-soon .pin-in::before { display: none; }
+.pin.is-soon .ink path, .pin.is-live .ink path, .pin.is-sel .ink path { animation: boil .42s step-end infinite; stroke-dashoffset: 0; }
+.pin.is-soon .ink path:nth-child(2), .pin.is-live .ink path:nth-child(2), .pin.is-sel .ink path:nth-child(2) { animation-delay: -.14s; }
+.pin.is-soon .ink path:nth-child(3), .pin.is-live .ink path:nth-child(3), .pin.is-sel .ink path:nth-child(3) { animation-delay: -.28s; }
+.pin.is-past .pin-time { background: var(--paper); color: var(--faint); box-shadow: none; }
+.pin.is-past .ink path { stroke: var(--faint); stroke-width: 1.6; }
+.pin.is-sel .pin-time { box-shadow: 0 8px 22px rgba(2, 6, 16, .45); }
+.pin.is-sel .ink path { stroke-width: 3.4; }
+.pin.is-sel .pin-in { transform: scale(1.28) rotate(-4deg); }
+
+/* Day strip: the chosen day gets circled instead of filled. */
+.day[aria-pressed="true"] { background: none; box-shadow: none; color: var(--accent); }
+.day[aria-pressed="true"] .day-n { color: var(--ink); }
+.day[aria-pressed="true"] .day-load { background: var(--line); }
+.day[aria-pressed="true"] .day-load i { background: linear-gradient(90deg, var(--g1), var(--g2)); }
+.day-ink { inset: -3px -12px -5px; width: calc(100% + 24px); height: calc(100% + 8px); }
+.day-ink path { stroke-width: 2.8; }
+
+/* Next run: a marker swoosh under the time. */
+.next-time .swoosh { left: -2px; right: -4px; bottom: -7px; height: 10px; width: calc(100% + 6px); }
+.next-time .swoosh path { stroke-width: 3.2; }
+.next.soon .swoosh path { stroke: var(--hot); }
+.next-time { -webkit-background-clip: border-box; background: none; color: var(--ink); }
+.next.soon .next-time { color: var(--hot); }
+
+/* Saving a club: the star pops and a marker burst goes off round it. */
+.ibtn.pop svg:not(.burst) { animation: star-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.burst { position: absolute; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px); pointer-events: none; overflow: visible; }
+.burst path { fill: none; stroke: url(#inkGrad); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1 1; animation: burst .6s ease-out both; }
+.ibtn[data-act="save"] { position: relative; }
+@keyframes star-pop { 0% { transform: scale(.6) rotate(-20deg); } 60% { transform: scale(1.3) rotate(8deg); } }
+@keyframes burst { 0% { stroke-dashoffset: 1; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+.brand { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ink path, .burst, .ibtn.pop svg { animation: none !important; }
+  .ink path + path { opacity: 0 !important; }
+  .ink path:first-child { opacity: 1 !important; }
+}
 
 /* People who ask for less transparency get solid surfaces. */
 @media (prefers-reduced-transparency: reduce) {

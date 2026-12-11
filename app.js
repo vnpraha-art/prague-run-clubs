@@ -72,6 +72,7 @@ const S = {
 };
 let T = null;                                    // clock: { now, base, week[] } in Prague time
 let map = null, mapReady = false;
+let inkedDay = -1, inkedNext = '';
 const pins = new Map();                          // club id -> { marker, el }
 let meMarker = null;
 
@@ -85,6 +86,40 @@ const el = {};
 /* ── Helpers ────────────────────────────────────────────────────────── */
 // Club data comes from a public Google Sheet, so every value is escaped before it
 // goes into HTML and links are limited to http(s).
+/* ── Hand-drawn ink ─────────────────────────────────────────────────── */
+// Marker-pen loops: a wobbly ellipse that overshoots where it started and drifts inwards, like a circle
+// drawn round a spot on a paper map. Three takes of the same loop let it "boil" (flicker between takes).
+function seeded(seed) { let x = (seed * 2654435761) >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function loopPath(seed, turns = 1.2) {
+  const r = seeded(seed), a0 = -2.5 + r() * 1.4, w1 = r() * 6.3, w2 = r() * 6.3;
+  const amp = .035 + r() * .04, drift = .1 + r() * .08, tilt = (r() - .5) * .3, n = 48;
+  let d = '';
+  for (let k = 0; k <= n; k++) {
+    const t = k / n, a = a0 + t * turns * 2 * Math.PI;
+    const m = 1.04 + amp * Math.sin(2 * a + w1) + amp * .7 * Math.sin(3 * a + w2) - drift * t;
+    const x = Math.cos(a) * m, y = Math.sin(a) * m;
+    d += (k ? 'L' : 'M') + (50 + 47 * (x + tilt * y)).toFixed(1) + ' ' + (50 + 45 * y).toFixed(1);
+  }
+  return d;
+}
+function ink(seed, cls = '') {
+  return `<svg class="ink ${cls}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">` +
+    [0, 1, 2].map(j => `<path pathLength="1" d="${loopPath(seed * 7 + j)}"/>`).join('') + '</svg>';
+}
+// A quick marker swoosh, used to underline the next run's time.
+function swoosh(seed) {
+  const r = seeded(seed), y0 = 9 + r() * 3, lift = 3 + r() * 3;
+  return `<svg class="ink swoosh draw" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true">` +
+    `<path pathLength="1" d="M2 ${y0.toFixed(1)} C 30 ${(y0 - lift).toFixed(1)}, 62 ${(y0 - lift * .2).toFixed(1)}, 98 ${(y0 - lift * 1.4).toFixed(1)}"/></svg>`;
+}
+// Restart a CSS draw-in on a batch of elements with a single reflow.
+function redraw(nodes) {
+  if (!nodes.length || reduceMotion.matches) return;
+  nodes.forEach(n => n.classList.remove('draw'));
+  void document.body.offsetWidth;
+  nodes.forEach(n => n.classList.add('draw'));
+}
+
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 }
@@ -469,9 +504,12 @@ function renderNext() {
   b.disabled = false;
   b.className = 'next' + (n.i === 0 && diff <= SOON_MIN ? ' soon' : '');
   b.dataset.open = n.s.c.id; b.dataset.day = n.s.day;
-  b.innerHTML = `<span class="next-time">${fmt(n.s.start)}</span>
+  const nk = n.s.c.id + n.s.day + n.s.start;
+  b.innerHTML = `<span class="next-time">${fmt(n.s.start)}${swoosh(n.s.start)}</span>
     <span class="next-body"><span class="next-when">${esc(when)}</span>
     <span class="next-what"><b>${esc(n.s.c.base)}</b>, ${esc(n.s.c.meet)}</span></span>`;
+  if (inkedNext === nk || reduceMotion.matches) b.querySelector('.swoosh').classList.remove('draw');
+  inkedNext = nk;
 }
 
 function renderFind() {
@@ -547,11 +585,12 @@ function renderDay() {
      <button type="button" class="day${counts[i] ? '' : ' is-empty'}${i === 7 ? ' wk2' : ''}" data-day-idx="${i}" aria-pressed="${i === S.dayIdx}"
       aria-label="${i === 0 ? 'Today, ' : ''}${esc(dateLabel(d.ms, { weekday: 'long', day: 'numeric', month: 'long' }))}, ${plural(counts[i], 'run')}">
       <span class="day-w">${i === 0 ? 'Today' : d.name.slice(0, 3)}</span>
-      <span class="day-n">${d.num}</span>
+      <span class="day-n">${d.num}${i === S.dayIdx ? ink(i + 31, 'day-ink') : ''}</span>
       <span class="day-load"><i style="width:${Math.round(counts[i] / max * 100)}%"></i></span>
     </button>`).join('');
   el.days.scrollLeft = keepScroll;
   showDayInStrip();
+  if (inkedDay !== S.dayIdx) { inkedDay = S.dayIdx; redraw([...el.days.querySelectorAll('.ink')]); }
 
   if (S.loading && !S.clubs.length) { el.dayMeta.textContent = ''; el.dayList.innerHTML = '<div class="skel"><i></i><i></i><i></i><i></i></div>'; return; }
   if (!S.clubs.length) {
@@ -844,7 +883,15 @@ function toggleSave() {
   store(PREFS_KEY, S.prefs);
   toast(S.saved.has(id) ? 'Saved' : 'Removed from saved');
   renderDetail(); renderAll(); markSelected();
-  el.detail.querySelector('[data-act="save"]').focus({ preventScroll: true });
+  const btn = el.detail.querySelector('[data-act="save"]');
+  btn.focus({ preventScroll: true });
+  if (S.saved.has(id) && !reduceMotion.matches) {
+    // A little marker burst round the star.
+    const rays = [0, 1, 2, 3, 4, 5, 6].map(k => { const a = k / 7 * 2 * Math.PI - Math.PI / 2 + .2, c = Math.cos(a), si = Math.sin(a);
+      return `<path pathLength="1" d="M${(30 + 15 * c).toFixed(1)} ${(30 + 15 * si).toFixed(1)}L${(30 + 25 * c).toFixed(1)} ${(30 + 25 * si).toFixed(1)}"/>`; }).join('');
+    btn.insertAdjacentHTML('beforeend', `<svg class="burst" viewBox="0 0 60 60" aria-hidden="true">${rays}</svg>`);
+    btn.classList.add('pop');
+  }
 }
 
 async function shareRun() {
@@ -1283,11 +1330,11 @@ function buildPins() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pin drop';
     b.style.setProperty('--i', i);
-    b.innerHTML = '<span class="pin-in"><span class="pin-dot"></span><span class="pin-time"></span></span>';
+    b.innerHTML = `<span class="pin-in"><span class="pin-dot"></span><span class="pin-time"></span>${ink(i + 1)}</span>`;
     b.addEventListener('click', e => { e.stopPropagation(); openDetail(c.id, b.dataset.day || null); });
     const marker = new maplibregl.Marker({ element: b, anchor: 'center', offset: [Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))] })
       .setLngLat([c.lng, c.lat]).addTo(map);
-    pins.set(c.id, { marker, el: b, time: b.querySelector('.pin-time') });
+    pins.set(c.id, { marker, el: b, time: b.querySelector('.pin-time'), ink: b.querySelector('.ink') });
   });
   setTimeout(() => pins.forEach(p => p.el.classList.remove('drop')), 1600);
 }
@@ -1295,6 +1342,7 @@ function updatePins() {
   if (!pins.size || !T) return;
   const day = T.days[S.dayIdx];
   const today = new Map(S.byDay[day.name].map(s => [s.c.id, s]));
+  const fresh = [];
   for (const c of S.clubs) {
     const p = pins.get(c.id);
     if (!p) continue;
@@ -1306,13 +1354,18 @@ function updatePins() {
     const cl = p.el.classList;                    // toggle one by one: MapLibre keeps its own classes on this element
     cl.toggle('is-day', onDay); cl.toggle('is-soon', st === 'soon'); cl.toggle('is-live', st === 'live');
     cl.toggle('is-past', st === 'past'); cl.toggle('is-off', off); cl.toggle('is-sel', sel);
-    p.time.textContent = onDay ? (s.start != null ? fmt(s.start) : timeWord(c, s.day).toLowerCase()) : '';
+    const label = onDay ? (s.start != null ? fmt(s.start) : timeWord(c, s.day).toLowerCase()) : '';
+    const key = label && day.name + label;
+    if (key && p.inked !== key) { p.ink.style.setProperty('--d', Math.min(fresh.length * 45, 700) + 'ms'); fresh.push(p.ink); }
+    p.inked = key;
+    p.time.textContent = label;
     if (onDay) p.el.dataset.day = day.name; else delete p.el.dataset.day;
     p.el.setAttribute('aria-label', c.name + (onDay ? ', ' + day.name + (s.start != null ? ' ' + fmt(s.start) : '') : '') + ', ' + c.meet);
     p.el.tabIndex = off ? -1 : 0;
     p.el.style.zIndex = sel ? 6 : st === 'soon' || st === 'live' ? 5 : onDay && st !== 'past' ? 4 : onDay ? 3 : off ? 0 : 1;
     p.start = onDay && s.start != null ? s.start : 1e4;
   }
+  redraw(fresh);
   requestAnimationFrame(declutter);
 }
 
@@ -1591,9 +1644,29 @@ function runIntro() {
     }
     intro.classList.add('out');
     setTimeout(finish, 600);
+    setTimeout(runLap, 900);                           // the dot does a victory lap once it lands
   };
   const timer = setTimeout(land, 2300);
   intro.addEventListener('click', () => { clearTimeout(timer); land(); }, { once: true });
+}
+
+// Tap the logo and the dot runs a lap of the track.
+function runLap() {
+  const track = document.querySelector('#brand .bm-track'), dot = document.querySelector('#brand .bm-dot');
+  if (!track || !dot || reduceMotion.matches || dot.dataset.running) return;
+  const len = track.getTotalLength(), x0 = +dot.getAttribute('cx'), y0 = +dot.getAttribute('cy');
+  let s0 = 0, best = Infinity;
+  for (let k = 0; k < 120; k++) { const q = track.getPointAtLength(len * k / 120), dd = (q.x - x0) ** 2 + (q.y - y0) ** 2; if (dd < best) { best = dd; s0 = len * k / 120; } }
+  dot.dataset.running = '1';
+  const t0 = performance.now(), dur = 1100;
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const q = track.getPointAtLength((s0 - e * len + len) % len);    // anticlockwise, like a real track
+    dot.setAttribute('cx', q.x.toFixed(1)); dot.setAttribute('cy', q.y.toFixed(1));
+    if (t < 1) requestAnimationFrame(step);
+    else { dot.setAttribute('cx', x0); dot.setAttribute('cy', y0); delete dot.dataset.running; }
+  };
+  requestAnimationFrame(step);
 }
 
 /* ── Start ──────────────────────────────────────────────────────────── */
@@ -1615,6 +1688,7 @@ function start() {
     if (S.byId.has(id)) openDetail(id, null);
   };
   runIntro();
+  $('brand').addEventListener('click', runLap);
   loadData();
   loadWeather();
   initPwa();
