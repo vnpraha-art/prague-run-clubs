@@ -64,9 +64,13 @@ body {
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
-/* The page itself is the full large viewport, so Safari treats it like a normal page and draws it under its floating toolbar.
-   Body is not positioned, so the map and sheet can run past its edge without being clipped. */
-@supports (height: 100lvh) { html, body { height: 100lvh; } }
+/* The page itself is the full large viewport and holds the map, sheet and intro as page content (not fixed layers),
+   so Safari draws them under its floating toolbar. html stops scrolling; body must not clip what runs past its edge. */
+@supports (height: 100lvh) {
+  html, body { height: 100lvh; }
+  html { overflow: hidden; }
+  body { position: relative; overflow: visible; }
+}
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
 a { color: var(--accent); }
@@ -82,7 +86,7 @@ svg { display: block; flex-shrink: 0; }
 /* ── Intro: the title folds into the logo, which then flies to its corner ── */
 .intro { display: none; }
 html.has-intro .intro {
-  display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; cursor: pointer;
+  display: grid; place-items: center; position: absolute; inset: 0; bottom: calc(-1 * var(--under)); z-index: 100; cursor: pointer;
   animation: intro-failsafe .4s ease 6s forwards;      /* never block the app if the script is late */
 }
 html.has-intro .intro::before {
