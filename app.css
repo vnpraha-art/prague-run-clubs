@@ -602,3 +602,65 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); opac
 @media (min-width: 860px) { .sheet[data-snap="peek"]:not(.dragging) .bar, .sheet[data-snap="peek"]:not(.dragging) .scroll { opacity: 1; pointer-events: auto; } }
 
 .brand { cursor: pointer; }
+
+/* ── Grainy blur: soft blurred colour orbs under film grain ───────────── */
+html[data-theme="dark"] {
+  --bg: #0B0A10; --sheet: #14121C; --raise: #1D1A28;
+  --accent: #C7B6FF; --hot: #FFB089; --hot-fill: #FFFFFF; --hot-ink: #0B0A10;
+  --g1: #FF8A5B; --g2: #A685FF; --g3: #5CA8FF; --on-g: #FFFFFF;
+  --gold: #A685FF; --gold-ink: #FFFFFF; --dot: #FFFFFF;
+  --glass: rgba(24, 20, 34, .55); --glass-sheet: rgba(20, 17, 30, .58);
+  --pin: #A685FF; --pin-ink: #FFFFFF; --pin-ring: #0B0A10; --mark: #A685FF;
+  --tint-top: #0B0A10; --tint-bottom: #14121C;
+}
+html[data-theme="light"] {
+  --bg: #F3F2F7; --sheet: #FBFAFF; --raise: #EEEDF4;
+  --accent: #4D3FD1; --hot: #D2552A; --hot-fill: #171520; --hot-ink: #FFFFFF;
+  --g1: #FF8A5B; --g2: #8E6BFF; --g3: #5CA8FF; --on-g: #FFFFFF;
+  --gold: #171520; --gold-ink: #FFFFFF; --dot: #171520;
+  --glass: rgba(251, 250, 255, .55); --glass-sheet: rgba(251, 250, 255, .55);
+  --pin: #171520; --pin-ink: #FFFFFF; --pin-ring: #FFFFFF; --mark: #8E6BFF;
+  --tint-top: #F3F2F7; --tint-bottom: #FBFAFF;
+}
+/* Film grain over everything. */
+body::after {
+  content: ''; position: fixed; inset: -50%; z-index: 1000; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 180px 180px;
+  opacity: .16; mix-blend-mode: overlay;
+}
+html[data-theme="light"] body::after { opacity: .22; mix-blend-mode: multiply; }
+/* Colour orbs inside the glass sheet. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sheet {
+    background:
+      radial-gradient(55% 38% at 8% 4%, color-mix(in srgb, var(--g1) 55%, transparent), transparent 72%),
+      radial-gradient(50% 36% at 92% 8%, color-mix(in srgb, var(--g2) 55%, transparent), transparent 72%),
+      radial-gradient(60% 30% at 55% 30%, color-mix(in srgb, var(--g3) 26%, transparent), transparent 75%),
+      var(--glass-sheet);
+  }
+  .brand, .ibtn:not(.flat):not([aria-pressed="true"]) {
+    background: radial-gradient(90% 90% at 20% 10%, color-mix(in srgb, var(--g2) 35%, transparent), transparent 70%), var(--glass-sheet);
+  }
+}
+.btn.primary, .day[aria-pressed="true"], .opt[aria-pressed="true"], .find.on, .ibtn[aria-pressed="true"], .pin-time {
+  background: radial-gradient(120% 140% at 0% 0%, var(--g1), transparent 70%), radial-gradient(120% 140% at 100% 100%, var(--g3), transparent 70%), var(--g2);
+  color: var(--on-g);
+}
+html[data-theme="light"] .pin-time { color: #FFFFFF; }
+.day-load i, .dot { background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3)); }
+
+/* Intro poster: dark with drifting grainy orbs. */
+.poster {
+  background:
+    radial-gradient(38% 26% at 78% 16%, #FF8A5B, transparent 70%),
+    radial-gradient(42% 30% at 20% 82%, #8E6BFF, transparent 70%),
+    radial-gradient(34% 22% at 86% 78%, #5CA8FF, transparent 70%),
+    radial-gradient(30% 20% at 14% 22%, #F4E58A, transparent 70%),
+    #0B0A10;
+  background-size: 140% 140%; animation: pz-drift 6s ease-in-out infinite alternate, pz-out .35s ease 2.9s forwards;
+}
+.poster::after { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 180px; opacity: .35; mix-blend-mode: overlay; pointer-events: none; }
+@keyframes pz-drift { from { background-position: 0% 0%; } to { background-position: 100% 60%; } }
+html[data-theme] .pz-d path { stroke: #FFFFFF; }
+.pz-sticker circle { fill: #FFFFFF; }
+.pz-mini circle { fill: #FF8A5B; stroke: #FFFFFF; }

@@ -11,7 +11,7 @@
 
    Bump VERSION when you change this file or add files to SHELL, so old caches are cleared. */
 
-const VERSION = 'prc-v26';
+const VERSION = 'prc-v27-grain';
 const SHELL_CACHE = VERSION + '-shell';
 const MAP_CACHE = 'prc-map-v1';           // kept across app versions so tiles are not re-downloaded
 const MAP_HOST = 'tiles.openfreemap.org';
