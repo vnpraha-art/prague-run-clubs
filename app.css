@@ -664,3 +664,46 @@ html[data-theme="light"] .pin-time { color: #FFFFFF; }
 html[data-theme] .pz-d path { stroke: #FFFFFF; }
 .pz-sticker circle { fill: #FFFFFF; }
 .pz-mini circle { fill: #FF8A5B; stroke: #FFFFFF; }
+
+/* ── Thermal: heat-camera gradient (indigo → magenta → red → orange → yellow) ── */
+html[data-theme] { --t0: #1A0B4F; --t1: #5B1FD1; --t2: #E0248A; --t3: #FF4A1C; --t4: #FF9A1A; --t5: #FFE14A; }
+html[data-theme="dark"] {
+  --bg: #0A0714; --sheet: #130D20; --raise: #1E1530;
+  --accent: #FFB347; --hot: #FFE14A; --hot-ink: #0A0714;
+  --g1: #FF9A1A; --g2: #E0248A; --g3: #5B1FD1;
+  --gold: #FF4A1C; --pin: #E0248A; --mark: #FF4A1C;
+  --glass: rgba(22, 14, 36, .55); --glass-sheet: rgba(19, 13, 32, .58);
+  --tint-top: #0A0714; --tint-bottom: #130D20;
+}
+html[data-theme="light"] {
+  --bg: #F6F2F4; --sheet: #FFFBFC; --raise: #F0EAEE;
+  --accent: #C0186E; --hot: #E03A10;
+  --g1: #FF9A1A; --g2: #E0248A; --g3: #5B1FD1; --mark: #E0248A;
+  --tint-top: #F6F2F4; --tint-bottom: #FFFBFC;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sheet {
+    background:
+      radial-gradient(40% 26% at 10% 2%, color-mix(in srgb, var(--t5) 70%, transparent), color-mix(in srgb, var(--t3) 45%, transparent) 40%, color-mix(in srgb, var(--t2) 25%, transparent) 65%, transparent 85%),
+      radial-gradient(55% 34% at 95% 10%, color-mix(in srgb, var(--t1) 55%, transparent), color-mix(in srgb, var(--t0) 30%, transparent) 55%, transparent 80%),
+      radial-gradient(60% 30% at 50% 32%, color-mix(in srgb, var(--t2) 18%, transparent), transparent 75%),
+      var(--glass-sheet);
+  }
+  .brand, .ibtn:not(.flat):not([aria-pressed="true"]) {
+    background: radial-gradient(90% 90% at 20% 10%, color-mix(in srgb, var(--t3) 35%, transparent), transparent 70%), var(--glass-sheet);
+  }
+}
+.btn.primary, .day[aria-pressed="true"], .opt[aria-pressed="true"], .find.on, .ibtn[aria-pressed="true"], .pin-time {
+  background: linear-gradient(120deg, var(--t1), var(--t2) 45%, var(--t3) 80%, var(--t4));
+  color: #FFFFFF;
+}
+.day-load i, .dot { background: linear-gradient(90deg, var(--t1), var(--t2), var(--t3), var(--t4), var(--t5)); }
+.poster {
+  background:
+    radial-gradient(30% 20% at 72% 24%, #FFF6B0, #FFE14A 18%, #FF9A1A 38%, #FF4A1C 55%, #E0248A 72%, transparent 100%),
+    radial-gradient(34% 24% at 22% 78%, #FFE14A, #FF9A1A 22%, #FF4A1C 42%, #E0248A 62%, #5B1FD1 82%, transparent 100%),
+    radial-gradient(70% 50% at 50% 50%, #5B1FD1, #1A0B4F 60%, transparent 100%),
+    #0A0620;
+  background-size: 140% 140%;
+}
+.pz-mini circle { fill: #FF4A1C; }
